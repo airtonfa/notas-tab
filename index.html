@@ -25,62 +25,65 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;min-width:44px;border-radius:10px}
 button:focus-visible,input:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
-<symbol id="i-ball" viewBox="0 0 24 24"><path d="M4 20l1.2-3.6L16.5 5.1a2 2 0 012.8 2.8L8 19.2z"/><path d="M14.5 7l2.5 2.5"/><path d="M4 20l1.6-.5"/></symbol>
-<symbol id="i-fount" viewBox="0 0 24 24"><path d="M12 2.5l5.5 8L12 21l-5.5-10.5z"/><circle cx="12" cy="11" r="1.6"/><path d="M12 12.6V21"/></symbol>
-<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M3.5 20.5l1.6-5.2L15.8 4.6l3.6 3.6L8.7 18.9z"/><path d="M5.1 15.3l3.6 3.6M13.6 6.8l3.6 3.6"/><path d="M3.5 20.5l2.6-.8-1.8-1.8z" fill="currentColor"/></symbol>
-<symbol id="i-brush" viewBox="0 0 24 24"><path d="M10 13.5l8-9.5 2.2 2.2-9.3 7.9"/><path d="M10 13.5c-2.6-.4-4.2 1.2-4.4 3.3-.2 1.6-.9 2.6-2.6 3 3.3 1.2 7.6.5 8.4-2.6.4-1.5-.3-2.9-1.4-3.7z"/></symbol>
-<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 4 3H6l4-3z"/><path d="M12 13v7"/></symbol>
-<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 010 10h-3"/></symbol>
-<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a5 5 0 000 10h3"/></symbol>
-<symbol id="i-erase" viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z"/></symbol>
-<symbol id="i-hl" viewBox="0 0 24 24"><path d="M9 14l-3 6h6l1-3M9 14l6-10 4 2-5 10z"/></symbol>
-<symbol id="i-all" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8"/></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
-<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
-<symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
-<symbol id="i-p-plain" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/></symbol>
-<symbol id="i-p-lined" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h8"/></symbol>
-<symbol id="i-p-grid" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M5 15h14M9.7 3v18M14.3 3v18"/></symbol>
-<symbol id="i-p-dots" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><g fill="currentColor" stroke="none"><circle cx="9" cy="8" r="1.1"/><circle cx="15" cy="8" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="12" r="1.1"/><circle cx="9" cy="16" r="1.1"/><circle cx="15" cy="16" r="1.1"/></g></symbol>
-<symbol id="i-margin" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M13.5 4v16"/><path d="M6 9h5M6 12h5M6 15h3"/><path d="M16 12h3M17.5 10.5L19 12l-1.5 1.5"/></symbol>
-<symbol id="i-setup" viewBox="0 0 24 24"><rect x="3.5" y="3" width="10" height="14" rx="1.5"/><rect x="9.5" y="9" width="11" height="12" rx="1.5"/></symbol>
-<symbol id="i-insert" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10.5v7M8.5 14h7"/></symbol>
-<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></symbol>
-<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/></symbol>
-<symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g></symbol>
-<symbol id="i-finger" viewBox="0 0 24 24"><path d="M9 12V5a1.5 1.5 0 013 0v6"/><path d="M12 10.5V9.5a1.5 1.5 0 013 0V12"/><path d="M15 11.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-.6a5.5 5.5 0 01-4.9-3L5 14.4a1.5 1.5 0 012.6-1.5L9 15"/></symbol>
-<symbol id="i-d-float" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="10" width="10" height="4" rx="1.2" fill="currentColor"/></symbol>
-<symbol id="i-d-top" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18" stroke-width="3"/></symbol>
-<symbol id="i-d-bottom" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18" stroke-width="3"/></symbol>
-<symbol id="i-d-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16" stroke-width="3"/></symbol>
-<symbol id="i-d-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 4v16" stroke-width="3"/></symbol>
-<symbol id="i-fitw" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10M9.5 9.5L7 12l2.5 2.5M14.5 9.5L17 12l-2.5 2.5"/></symbol>
-<symbol id="i-fitp" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M3 7V3h3M21 7V3h-3M3 17v4h3M21 17v4h-3"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
-<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-<symbol id="i-lr" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
-<symbol id="i-portrait" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/></symbol>
-<symbol id="i-landscape" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/></symbol>
-<symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z" stroke-width="2.4"/></symbol>
-<symbol id="i-italic" viewBox="0 0 24 24"><path d="M10 5h8M6 19h8M15 5l-6 14"/></symbol>
-<symbol id="i-under" viewBox="0 0 24 24"><path d="M7 4v7a5 5 0 0010 0V4M5 20h14"/></symbol>
-<symbol id="i-head" viewBox="0 0 24 24"><path d="M6 5v14M16 5v14M6 12h10M19 19v-6l-2 1"/></symbol>
-<symbol id="i-ul" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g fill="currentColor" stroke="none"><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/></g></symbol>
-<symbol id="i-ol" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1V9M3.5 13.5a1.5 1.5 0 013 .3L3.5 17h3"/></symbol>
-<symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 11h4v6H5zM5 11c0-3 1-5 4-6M14 11h4v6h-4zM14 11c0-3 1-5 4-6"/></symbol>
+<!-- ícones: Material Symbols (Google Fonts Icons), embutidos para funcionar offline -->
+<symbol id="i-plus" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
+<symbol id="i-pen" viewBox="0 -960 960 960"><path d="M160-120v-128l571-571q11-11 22.5-16t24.5-5q12 0 23.5 5t22.5 16l35 35q11 10 16 21.5t5 24.5q0 12-5 24t-16 23L288-120H160Zm60-60h44l446-446-22-22-22-22-446 446v44Zm601-557-44-44 44 44Zm-133 89-22-22 44 44-22-22ZM560-120q78 0 139-36.5T760-260q0-40-29.5-73.5T638-386l-47 47q50 12 79.5 34t29.5 45q0 32-40.5 56T560-180q-12 0-21 8.5t-9 21.5q0 12 9 21t21 9ZM240-414l48-48q-54-13-81-27.5T180-520q0-16 21.5-30.5T290-590q83-31 111.5-59.5T430-719q0-56-41-88.5T280-840q-42 0-76 14.5T153-789q-8 9-7.5 21t11.5 20q10 8 22.5 6.5T200-751q15-15 34-22t46-7q46 0 68 18t22 43q0 20-19 35t-85 39q-94 34-120 62t-26 63q0 32 28 62t92 44Z"/></symbol>
+<symbol id="i-ball" viewBox="0 -960 960 960"><path d="M167-120q-21 5-36.5-10.5T120-167l40-191 198 198-191 40Zm191-40L160-358l473-473q17-17 42-17t42 17l114 114q17 17 17 42t-17 42L358-160Zm317-628L233-346l113 113 442-442-113-113Z"/></symbol>
+<symbol id="i-fount" viewBox="0 -960 960 960"><path d="m480-522 42 42 249-249-42-42-249 249ZM180-180h42l258-258-42-42-258 258v42Zm362-238L418-542l198-198-30-30-234 234-43-43 228-228q25-25 49.5-25.5T637-807l23 23 45-45q11-11 25-11t25 11l73 73q11 11 11 26t-11 26L542-418ZM244-120H120v-124l298-298 124 124-298 298Z"/></symbol>
+<symbol id="i-pencil" viewBox="0 -960 960 960"><path d="M180-180h44l472-471-44-44-472 471v44Zm-60 60v-128l575-574q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L248-120H120Zm659-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></symbol>
+<symbol id="i-brush" viewBox="0 -960 960 960"><path d="M215-117q-33.83 0-66.92-11.5Q115-140 90-166q35-12 50-35t15-62q0-43.75 30.68-74.38Q216.35-368 260.18-368q43.82 0 74.32 30.62Q365-306.75 365-263q0 64-43.5 105T215-117Zm0-60q35 0 62.5-25t27.5-61q0-20-12.5-32.5T260-308q-20 0-32.5 12.5T215-263q0 39-8.5 57.5T175-183q6 1 20 3.5t20 2.5Zm230-177-90-95 376-376q14-14 31-14.5t32 14.5l29 29q15 15 14.5 32.5T823-732L445-354Zm-185 91Z"/></symbol>
+<symbol id="i-text" viewBox="0 -960 960 960"><path d="M290-160v-540H80v-100h520v100H390v540H290Zm360 0v-340H520v-100h360v100H750v340H650Z"/></symbol>
+<symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+<symbol id="i-back" viewBox="0 -960 960 960"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></symbol>
+<symbol id="i-pin" viewBox="0 -960 960 960"><path d="m634-448 86 77v60H510v241l-30 30-30-30v-241H240v-60l80-77v-332h-50v-60h414v60h-50v332Zm-313 77h312l-59-55v-354H380v354l-59 55Zm156 0Z"/></symbol>
+<symbol id="i-trash" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-41v-60h188v-30h264v30h188v60h-41v570q0 24-18 42t-42 18H261Zm438-630H261v570h438v-570ZM367-266h60v-399h-60v399Zm166 0h60v-399h-60v399ZM261-750v570-570Z"/></symbol>
+<symbol id="i-undo" viewBox="0 -960 960 960"><path d="M259-200v-60h310q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l114 114-42 42-186-186 186-186 42 42-114 114h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H259Z"/></symbol>
+<symbol id="i-redo" viewBox="0 -960 960 960"><path d="M392-200q-95 0-163.5-64T160-422q0-94 68.5-158T392-644h294L572-758l42-42 186 186-186 186-42-42 114-114H391q-70 0-120.5 46.5T220-422q0 69 50.5 115.5T391-260h310v60H392Z"/></symbol>
+<symbol id="i-erase" viewBox="0 -960 960 960"><path d="M678-220h203v60H618l60-60Zm-499 60-81-84q-18-17-17.5-41.5T97-327l458-498q16-17 40.57-17 24.56 0 41.43 17l205 215q17 17 18 42t-16 42L503-160H179Zm301-60 324-352-207-217-455 503 64 66h274Zm0-260Z"/></symbol>
+<symbol id="i-hl" viewBox="0 -960 960 960"><path d="M554-407 439-522 217-300l115 115 222-222Zm-72-158 115 115 213-213-115-115-213 213Zm-64-21 200 200-234 234q-19 19-52.5 19T279-152l-11-11-43 43H70l120-120-4-4q-22-22-21.5-55.5T187-355l231-231Zm0 0 237-237q17-17 43-17t43 17l112 112q17 17 16.5 45.5T852-620L618-386 418-586Z"/></symbol>
+<symbol id="i-all" viewBox="0 -960 960 960"><path d="M331-431h37v-83h48q15.73 0 26.36-10.64Q453-535.28 453-551v-48q0-15.72-10.64-26.36Q431.73-636 416-636h-85v205Zm37-120v-48h48v48h-48Zm129 120h84q15 0 26-10.64 11-10.63 11-26.36v-131q0-15.72-11-26.36Q596-636 581-636h-84v205Zm37-37v-131h47v131h-47Zm133 37h37v-83h50v-37h-50v-48h50v-37h-87v205ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-620h60v620h620v60H140Zm120-740v560-560Z"/></symbol>
+<symbol id="i-copy" viewBox="0 -960 960 960"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-620h60v620h500v60H180Zm120-180v-560 560Z"/></symbol>
+<symbol id="i-full" viewBox="0 -960 960 960"><path d="M120-120v-193h60v133h133v60H120Zm527 0v-60h133v-133h60v193H647ZM120-647v-193h193v60H180v133h-60Zm660 0v-133H647v-60h193v193h-60Z"/></symbol>
+<symbol id="i-export" viewBox="0 -960 960 960"><path d="M220-80q-24 0-42-18t-18-42v-469q0-24 18-42t42-18h169v60H220v469h520v-469H569v-60h171q24 0 42 18t18 42v469q0 24-18 42t-42 18H220Zm229-267v-457l-88 88-43-43 161-161 161 161-43 43-88-88v457h-60Z"/></symbol>
+<symbol id="i-check" viewBox="0 -960 960 960"><path d="m419-321 289-289-43-43-246 246-119-119-43 43 162 162ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z"/></symbol>
+<symbol id="i-p-plain" viewBox="0 -960 960 960"><path d="M220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h361l219 219v521q0 24-18 42t-42 18H220Zm331-554v-186H220v680h520v-494H551ZM220-820v186-186 680-680Z"/></symbol>
+<symbol id="i-p-lined" viewBox="0 -960 960 960"><path d="M277-279h275v-60H277v60Zm0-171h406v-60H277v60Zm0-171h406v-60H277v60Zm-97 501q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z"/></symbol>
+<symbol id="i-p-grid" viewBox="0 -960 960 960"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h160v-160H180v160Zm220 0h160v-160H400v160Zm220 0h160v-160H620v160ZM180-400h160v-160H180v160Zm220 0h160v-160H400v160Zm220 0h160v-160H620v160ZM180-620h160v-160H180v160Zm220 0h160v-160H400v160Zm220 0h160v-160H620v160Z"/></symbol>
+<symbol id="i-p-dots" viewBox="0 -960 960 960"><path d="M479.91-40Q451-40 430.5-60.59 410-81.18 410-110.09t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5T529.41-60.5Q508.82-40 479.91-40Zm-250-740q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm0 246q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm0 247q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm500-493q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm-250 493q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm250 0q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm0-247q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm-250 0q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm0-246q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Z"/></symbol>
+<symbol id="i-margin" viewBox="0 -960 960 960"><path d="M570-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h210q24 0 42 18t18 42v600q0 24-18 42t-42 18H570Zm-390 0q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h210q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-660v600h210v-600H180Z"/></symbol>
+<symbol id="i-setup" viewBox="0 -960 960 960"><path d="M577-274h191v-194h-60v134H577v60ZM193-492h60v-134h131v-60H193v194Zm-53 332q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Z"/></symbol>
+<symbol id="i-insert" viewBox="0 -960 960 960"><path d="M450-234h60v-129h130v-60H510v-130h-60v130H320v60h130v129ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h361l219 219v521q0 24-18 42t-42 18H220Zm331-554v-186H220v680h520v-494H551ZM220-820v186-186 680-680Z"/></symbol>
+<symbol id="i-image" viewBox="0 -960 960 960"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm56-97h489L578-473 446-302l-93-127-117 152Zm-56 97v-600 600Z"/></symbol>
+<symbol id="i-pdf" viewBox="0 -960 960 960"><path d="M331-431h37v-83h48q15.73 0 26.36-10.64Q453-535.28 453-551v-48q0-15.72-10.64-26.36Q431.73-636 416-636h-85v205Zm37-120v-48h48v48h-48Zm129 120h84q15 0 26-10.64 11-10.63 11-26.36v-131q0-15.72-11-26.36Q596-636 581-636h-84v205Zm37-37v-131h47v131h-47Zm133 37h37v-83h50v-37h-50v-48h50v-37h-87v205ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-620h60v620h620v60H140Zm120-740v560-560Z"/></symbol>
+<symbol id="i-grip" viewBox="0 -960 960 960"><path d="M349.91-160q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm260 0q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm-260-250q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm260 0q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm-260-250q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Zm260 0q-28.91 0-49.41-20.59-20.5-20.59-20.5-49.5t20.59-49.41q20.59-20.5 49.5-20.5t49.41 20.59q20.5 20.59 20.5 49.5t-20.59 49.41q-20.59 20.5-49.5 20.5Z"/></symbol>
+<symbol id="i-finger" viewBox="0 -960 960 960"><path d="M445-80q-29 0-56-12t-45-35L127-403l21-23q14-15 34.5-18.5T221-438l99 53v-365q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v465l-144-77 156 198q10 12 23.76 18 13.76 6 29.24 6h205q38 0 64-26t26-64v-170q0-25.5-17.25-42.75T680-460H460v-60h219.65q50.14 0 85.25 35 35.1 35 35.1 85v170q0 63-43.5 106.5T650-80H445ZM203-665q-11.07-18.75-17.04-40.49-5.96-21.74-5.96-44.76 0-70.75 49.5-120.25T350-920q71 0 120.5 49.74t49.5 120.3q0 22.96-5.96 44.62Q508.07-683.68 497-665l-52-30q7-12 11-26t4-29.48Q460-796 427.88-828q-32.12-32-78-32T272-827.92q-32 32.09-32 77.92 0 15 4 29t11 26l-52 30Zm285 335Z"/></symbol>
+<symbol id="i-d-float" viewBox="0 -960 960 960"><path d="M80-520v-60h178L57-780l43-43 200 200v-177h60v280H80Zm60 360q-24 0-42-18t-18-42v-230h60v230h340v60H140Zm680-280v-300H430v-60h390q24 0 42 18t18 42v300h-60ZM540-160v-220h340v220H540Z"/></symbol>
+<symbol id="i-d-top" viewBox="0 -960 960 960"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-513h600v-147H180v147Zm600 60H180v393h600v-393Zm-600-60v60-60Zm0 0v-147 147Zm0 60v393-393Z"/></symbol>
+<symbol id="i-d-bottom" viewBox="0 -960 960 960"><path d="M180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm0-207v147h600v-147H180Zm0-60h600v-393H180v393Zm0 60v147-147Z"/></symbol>
+<symbol id="i-d-left" viewBox="0 -960 960 960"><path d="M180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm453-60h147v-600H633v600Zm-60 0v-600H180v600h393Zm60 0h147-147Z"/></symbol>
+<symbol id="i-d-right" viewBox="0 -960 960 960"><path d="M180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm147-60v-600H180v600h147Zm60 0h393v-600H387v600Zm-60 0H180h147Z"/></symbol>
+<symbol id="i-fitw" viewBox="0 -960 960 960"><path d="M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm680-580H140v520h680v-520Zm-680 0v520-520Zm196 356v-192l-96 96 96 96Zm384-96-96-96v192l96-96Z"/></symbol>
+<symbol id="i-fitp" viewBox="0 -960 960 960"><path d="M120-120v-720h60v720h-60Zm660 0v-720h60v720h-60ZM285-450v-60h60v60h-60Zm165 330v-60h60v60h-60Zm0-165v-60h60v60h-60Zm0-165v-60h60v60h-60Zm0-165v-60h60v60h-60Zm0-165v-60h60v60h-60Zm165 330v-60h60v60h-60Z"/></symbol>
+<symbol id="i-up" viewBox="0 -960 960 960"><path d="M480-554 283-357l-43-43 240-240 240 240-43 43-197-197Z"/></symbol>
+<symbol id="i-down" viewBox="0 -960 960 960"><path d="M480-344 240-584l43-43 197 197 197-197 43 43-240 240Z"/></symbol>
+<symbol id="i-lr" viewBox="0 -960 960 960"><path d="M266-293 80-479l186-186 42 43-113 112h569L651-622l43-43 185 186-186 186-43-43 114-113H194l114 113-42 43Z"/></symbol>
+<symbol id="i-portrait" viewBox="0 -960 960 960"><path d="M740-80H220q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h520q24 0 42 18t18 42v680q0 24-18 42t-42 18Zm-520-60h520v-680H220v680Zm0 0v-680 680Z"/></symbol>
+<symbol id="i-landscape" viewBox="0 -960 960 960"><path d="M180-280q-24 0-42-18t-18-42v-280q0-24 18-42t42-18h600q24 0 42 18t18 42v280q0 24-18 42t-42 18H180Zm0-60h600v-280H180v280Zm0 0v-280 280Z"/></symbol>
+<symbol id="i-bold" viewBox="0 -960 960 960"><path d="M275-200v-560h228q66 0 114.5 42T666-612q0 38-21 70t-56 49v6q43 14 69.5 50t26.5 81q0 68-52.5 112T510-200H275Zm86-76h144q38 0 66-25t28-63q0-37-28-62t-66-25H361v175Zm0-247h136q35 0 60.5-23t25.5-58q0-35-25.5-58.5T497-686H361v163Z"/></symbol>
+<symbol id="i-italic" viewBox="0 -960 960 960"><path d="M224-199v-80h134l139-409H338v-80h380v80H584L445-279h159v80H224Z"/></symbol>
+<symbol id="i-under" viewBox="0 -960 960 960"><path d="M200-140v-60h560v60H200Zm123.5-198.5Q267-397 267-497v-343h83v343q0 63 34 101t96 38q62 0 96-38t34-101v-343h83v343q0 100-56.5 158.5T480-280q-100 0-156.5-58.5Z"/></symbol>
+<symbol id="i-head" viewBox="0 -960 960 960"><path d="M200-280v-400h60v170h180v-170h60v400h-60v-170H260v170h-60Zm500 0v-340h-80v-60h140v400h-60Z"/></symbol>
+<symbol id="i-ul" viewBox="0 -960 960 960"><path d="M377-198v-60h463v60H377Zm0-252v-60h463v60H377Zm0-253v-60h463v60H377ZM189-161q-28.05 0-48.02-19Q121-199 121-227.5t19.5-48q19.5-19.5 48-19.5t47.5 19.98q19 19.97 19 48.02 0 27.23-19.39 46.61Q216.23-161 189-161Zm0-252q-28.05 0-48.02-19.5Q121-452 121-480t19.98-47.5Q160.95-547 189-547q27.23 0 46.61 19.5Q255-508 255-480t-19.39 47.5Q216.23-413 189-413Zm-48.5-272.5Q121-705 121-733t19.5-47.5Q160-800 188-800t47.5 19.5Q255-761 255-733t-19.5 47.5Q216-666 188-666t-47.5-19.5Z"/></symbol>
+<symbol id="i-ol" viewBox="0 -960 960 960"><path d="M120-80v-60h100v-30h-60v-60h60v-30H120v-60h120q17 0 28.5 11.5T280-280v40q0 17-11.5 28.5T240-200q17 0 28.5 11.5T280-160v40q0 17-11.5 28.5T240-80H120Zm0-280v-110q0-17 11.5-28.5T160-510h60v-30H120v-60h120q17 0 28.5 11.5T280-560v70q0 17-11.5 28.5T240-450h-60v30h100v60H120Zm60-280v-180h-60v-60h120v240h-60Zm189 431v-60h471v60H369Zm0-243v-60h471v60H369Zm0-243v-60h471v60H369Z"/></symbol>
+<symbol id="i-quote" viewBox="0 -960 960 960"><path d="m248-240 94-162q-5 1-11 1.5t-11 .5q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 21-5.5 41T458-480L320-240h-72Zm360 0 94-162q-5 1-11 1.5t-11 .5q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 21-5.5 41T818-480L680-240h-72ZM376.5-503.5Q400-527 400-560t-23.5-56.5Q353-640 320-640t-56.5 23.5Q240-593 240-560t23.5 56.5Q287-480 320-480t56.5-23.5Zm360 0Q760-527 760-560t-23.5-56.5Q713-640 680-640t-56.5 23.5Q600-593 600-560t23.5 56.5Q647-480 680-480t56.5-23.5ZM680-560Zm-360 0Z"/></symbol>
+<symbol id="i-float" viewBox="0 -960 960 960"><path d="M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Zm306-223h335v-257H446v257Zm60-60v-137h215v137H506Z"/></symbol>
+<symbol id="i-select" viewBox="0 -960 960 960"><path d="m300-347 109-153h218L300-757v410ZM560-84 412-401 240-160v-720l560 440H505l145 314-90 42ZM409-500Z"/></symbol>
 </svg>
 
 <style>
@@ -138,6 +141,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .back{display:none}
 .top select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:15px;max-width:170px}
 .top button.on,.bar button.on,.pop button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.top .insb{display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 10px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;margin:0 2px}
 .top .vsep{width:1px;height:26px;background:var(--line);margin:0 4px}
 /* área de trabalho: a barra de ferramentas pode ficar presa em qualquer borda ou flutuar */
 .work{flex:1;min-height:0;display:grid;position:relative}
@@ -192,6 +196,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tile .ml{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid #e4a3a7}
 .tile .miss{position:absolute;left:12px;right:12px;top:12px;pointer-events:auto;background:color-mix(in srgb,var(--hl) 40%,#fff);color:#1d2024;border-radius:10px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2}
 .tile .miss label{font-weight:700;text-decoration:underline;cursor:pointer}
+.tile .objs{position:absolute;inset:0}
+.tile .objs img{position:absolute;display:block;-webkit-user-drag:none}
+#selbox{position:absolute;border:2px solid var(--acc);pointer-events:none;z-index:4;box-shadow:0 0 0 1px #fff8}
+#selbox .rz{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px #0005}
+#selbox .selbtn{position:absolute;right:-2px;top:-50px;pointer-events:auto;background:var(--card);color:#c8333a;border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:grid;place-items:center}
 .pgbar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mut);padding:0 2px;pointer-events:auto}
 .pgbar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgbar button{min-height:36px;min-width:36px;display:grid;place-items:center}
@@ -237,7 +246,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
       <button id="mText" title="Digitar" aria-label="Modo texto"><svg class="i"><use href="#i-text"/></svg></button>
       <button id="mInk" title="Escrever à mão" aria-label="Modo caneta"><svg class="i"><use href="#i-pen"/></svg></button>
       <span class="vsep"></span>
-      <button id="insBtn" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg></button>
+      <button id="insBtn" class="insb" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg><span>Inserir</span></button>
       <button id="setupBtn" title="Configurar página" aria-label="Configurar página"><svg class="i"><use href="#i-setup"/></svg></button>
       <button id="fitW" title="Ajustar à largura da tela" aria-label="Ajustar à largura da tela"><svg class="i"><use href="#i-fitw"/></svg></button>
       <button id="fitP" title="Mostrar a página inteira" aria-label="Mostrar a página inteira"><svg class="i"><use href="#i-fitp"/></svg></button>
@@ -271,6 +280,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
           <span class="sep"></span>
           <button id="colBtn" data-pop="popCol" title="Cor e espessura" aria-label="Cor e espessura"><span class="sw" id="colSw"></span></button>
           <button id="paperBtn" data-pop="popPaper" title="Tipo de folha" aria-label="Tipo de folha"><svg class="i"><use href="#i-p-lined" id="paperUse"/></svg></button>
+          <button id="insBar" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg></button>
           <button id="marginBtn" title="Margem: arraste a linha para ajustar" aria-label="Ajustar margem"><svg class="i"><use href="#i-margin"/></svg></button>
           <span class="sep"></span>
           <button id="iUndo" title="Desfazer" aria-label="Desfazer"><svg class="i"><use href="#i-undo"/></svg></button>
@@ -287,7 +297,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
             <div class="nopg" id="nopg" hidden>Esta nota ainda não tem folhas.
               <button data-pop="popIns" id="nopgBtn"><svg class="i"><use href="#i-insert"/></svg>Adicionar folha, PDF ou imagem</button></div>
             <div class="sheetw" id="sheetw">
-              <div class="sheet" id="sheet"><canvas id="live"></canvas></div>
+              <div class="sheet" id="sheet"><canvas id="live"></canvas><div id="selbox" hidden><span class="rz"></span><button class="selbtn" id="selDel" title="Remover imagem" aria-label="Remover imagem"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
             </div>
           </div>
         </div>
@@ -328,7 +338,8 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
   <div class="lab" id="insLab">Adicionar no fim</div>
   <button class="opt" id="insBlank"><svg class="i"><use href="#i-p-plain"/></svg>Folha em branco</button>
   <label class="opt"><svg class="i"><use href="#i-pdf"/></svg>PDF (um ou vários)<input type="file" id="insPdf" accept="application/pdf,.pdf" multiple hidden></label>
-  <label class="opt"><svg class="i"><use href="#i-image"/></svg>Imagem ou foto<input type="file" id="insImg" accept="image/*" multiple hidden></label>
+  <label class="opt"><svg class="i"><use href="#i-image"/></svg>Imagem como nova página<input type="file" id="insImg" accept="image/*" multiple hidden></label>
+  <label class="opt"><svg class="i"><use href="#i-float"/></svg>Imagem flutuando na página<input type="file" id="insFloat" accept="image/*" hidden></label>
 </div>
 
 <style>
@@ -392,7 +403,7 @@ let sizes={ball:2.5,fount:4,pencil:2.5,marker:7,hl:8,er:14};
 let dock='top', fpos={x:.5,y:.04}, defSetup={fmt:'a4',orient:'p',w:210,h:297};
 const COLORS=['#1d2024','#2448d8','#d62e3a','#178a52','#8a3ffc','#ff8a00','#8a5a2b','#6b7280'];
 const HLCOLORS=['#ffe24a','#7ef0a0','#ff9ad5','#7fd3ff','#ffb35c'];
-const TOOLS=[['ball','Caneta esferográfica','i-ball'],['fount','Tinteiro','i-fount'],['pencil','Lápis','i-pencil'],['marker','Pincel','i-brush'],['hl','Marca-texto','i-hl'],['er','Borracha','i-erase']];
+const TOOLS=[['ball','Caneta esferográfica','i-ball'],['fount','Tinteiro','i-fount'],['pencil','Lápis','i-pencil'],['marker','Pincel','i-brush'],['hl','Marca-texto','i-hl'],['er','Borracha','i-erase'],['sel','Mover e redimensionar imagens','i-select']];
 const TPREF='notas-tab-tools';
 try{const t=JSON.parse(localStorage.getItem(TPREF)||'null');if(t){tool=t.tool||tool;color=t.color||color;sizes=Object.assign(sizes,t.sizes||{});if(['erase','draw','off'].includes(t.finger))finger=t.finger;
   if(['top','bottom','left','right','float'].includes(t.dock))dock=t.dock;if(t.fpos)fpos=t.fpos;if(t.setup&&t.setup.fmt)defSetup=t.setup}}catch(e){}
@@ -543,7 +554,7 @@ function openNote(id,keepScroll){
   $('noteFolder').value=cur.folder||'';$('pinBtn').classList.toggle('on',!!cur.pinned);
   $('delBtn').title=cur.trashed?'Excluir para sempre':'Mover para a lixeira';
   $('meta').textContent=(cur.trashed?'Na lixeira · ':'')+'Editada '+fmt(cur.updated);
-  undoS=[];redoS=[];layoutKey='';
+  undoS=[];redoS=[];layoutKey='';selObj=null;
   if(!keepScroll){$('scroll').scrollTop=0;setMode(cur.pages.length&&!cur.html?'ink':'text')}
   else edVis();
   sizeSheet();renderList();renderBar();
@@ -590,7 +601,7 @@ function setMode(m){mode=m;$('mText').classList.toggle('on',m==='text');$('mInk'
 $('mText').onclick=()=>{setMode('text');$('ed').focus()};$('mInk').onclick=()=>setMode('ink');
 function renderBar(){
   $('tlist').innerHTML=TOOLS.map(([k,l,ic])=>`<button class="${k===tool?'on':''}" data-t="${k}" title="${l}" aria-label="${l}"><svg class="i"><use href="#${ic}"/></svg></button>`).join('');
-  $('colBtn').hidden=tool==='er';$('colSw').style.background=color;
+  $('colBtn').hidden=tool==='er'||tool==='sel';$('colSw').style.background=color;
   const cs=tool==='hl'?HLCOLORS:COLORS;
   $('colors').innerHTML=cs.map(c=>`<button class="sq ${c===color?'on':''}" data-col="${c}" aria-label="Cor ${c}"><span class="sw" style="background:${c}"></span></button>`).join('');
   if(/^#[0-9a-f]{6}$/i.test(color))$('cpick').value=color;
@@ -609,9 +620,9 @@ function drawPreview(){
    :`<path d="M6 26 C14 10, 24 32, 34 14" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" opacity="${tool==='hl'?.45:tool==='pencil'?.8:1}"/>`;
 }
 $('tlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  const t=b.dataset.t;if(t===tool&&t!=='er'){openPop('popCol',$('colBtn').hidden?b:$('colBtn'));return}
+  const t=b.dataset.t;if(t===tool&&t!=='er'&&t!=='sel'){openPop('popCol',$('colBtn').hidden?b:$('colBtn'));return}
   tool=t;if(tool==='hl'&&!HLCOLORS.includes(color))color=HLCOLORS[0];if(tool!=='hl'&&HLCOLORS.includes(color))color=COLORS[0];
-  saveTools();renderBar()};
+  if(tool!=='sel')selectObj(null);saveTools();renderBar()};
 $('colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.col;saveTools();renderBar()};
 $('fingerBtn').onclick=()=>{finger={erase:'draw',draw:'off',off:'erase'}[finger];saveTools();renderBar();toast($('fingerBtn').title.replace(' (toque para mudar)',''))};
 $('size').oninput=e=>{sizes[tool]=+e.target.value;$('sizeOut').textContent=sizes[tool];saveTools();drawPreview()};
@@ -634,7 +645,7 @@ function openPop(id,anchor){
 }
 function closePop(){if(popOpen)popOpen.hidden=true;popOpen=popAnchor=null}
 document.addEventListener('pointerdown',e=>{if(popOpen&&!popOpen.contains(e.target)&&!e.target.closest('[data-pop]'))closePop()},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b&&!b.closest('.pop')){if(b.id==='insBtn'||b.id==='nopgBtn')insAt=null;if(b.dataset.pop==='popIns')$('insLab').textContent=insAt==null?'Adicionar no fim':'Adicionar depois da página '+insAt;openPop(b.dataset.pop,b)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b&&!b.closest('.pop')){if(b.id==='insBtn'||b.id==='nopgBtn'||b.id==='insBar')insAt=null;if(b.dataset.pop==='popIns')$('insLab').textContent=insAt==null?'Adicionar no fim':'Adicionar depois da página '+insAt;openPop(b.dataset.pop,b)}});
 
 /* barra: arrastar pela alça move/solta numa borda; tocar na alça abre as opções */
 const work=$('work'),bar=$('bar');
@@ -698,6 +709,7 @@ function sizeSheet(){
     el.style.top=y+'px';el.style.height=hp+'px';
     let cnt=null;if(pg.t!=='blank'){cnt=document.createElement('div');cnt.className='cnt';cnt.style.width=(PAGE*sc)+'px';el.appendChild(cnt)}
     if(M>0){const ml=document.createElement('div');ml.className='ml';ml.style.left=(PAGE*sc)+'px';el.appendChild(ml)}
+    const ol=document.createElement('div');ol.className='objs';el.appendChild(ol);
     sheet.insertBefore(el,live);tileIO.observe(el);
     const b=document.createElement('div');b.className='pgbar';b.style.top=(y+hp)+'px';b.style.height=GAPPX+'px';b.dataset.i=i;
     b.innerHTML=`<span>${i+1} de ${N} · ${esc(kindLabel(cur,pg))}</span>`+
@@ -706,16 +718,16 @@ function sizeSheet(){
       `<button data-a="del" title="Remover página" aria-label="Remover página"><svg class="i"><use href="#i-trash"/></svg></button>`+
       `<button class="addh" data-pop="popIns" data-a="add" title="Adicionar depois desta página"><svg class="i"><use href="#i-plus"/></svg></button>`;
     sheet.appendChild(b);
-    const t={pg,i,top:y,h,hp,el,cnt,bar:b,on:false};y+=hp+GAPPX;return t});
+    const t={pg,i,top:y,h,hp,el,cnt,ol,bar:b,on:false};y+=hp+GAPPX;return t});
   sheet.style.height=y+'px';
-  live.width=live.height=0;placeMargin();
+  live.width=live.height=0;placeMargin();placeSel();
   if(drawing&&dtile){const nt=tiles.find(t=>t.pg===dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
 }
 function showTile(t){
   if(t.on)return;t.on=true;const W=sheet.clientWidth;
   if(!t.ink){t.ink=document.createElement('canvas');t.ink.className='ink';t.el.appendChild(t.ink);t.ctx=t.ink.getContext('2d')}
   t.ink.style.width=W+'px';t.ink.style.height=t.hp+'px';t.ink.width=Math.round(W*dpr);t.ink.height=Math.round(t.hp*dpr);
-  drawTile(t);if(t.pg.t==='pdf')renderPage(t);else if(t.pg.t==='img')showImg(t);
+  drawTile(t);renderObjs(t);if(t.pg.t==='pdf')renderPage(t);else if(t.pg.t==='img')showImg(t);
 }
 function hideTile(t){t.on=false;if(t.ink){t.ink.width=t.ink.height=0}if(t.cv){t.cv.width=t.cv.height=0;t.done=false}}
 function drawTile(t){if(!t.on||!t.ctx)return;t.ctx.clearRect(0,0,t.ink.width,t.ink.height);t.pg.ink.forEach(s=>drawStroke(t.ctx,s,0))}
@@ -817,6 +829,33 @@ sheet.addEventListener('click',e=>{const b=e.target.closest('.pgbar button');if(
   else if(b.dataset.a==='del'){const pg=P.splice(i,1)[0],n=cur;toast('Página removida','Desfazer',()=>{n.pages.splice(Math.min(i,n.pages.length),0,pg);persist(n);if(cur===n){layoutKey='';sizeSheet()}})}
   touch();layoutKey='';sizeSheet()},true);
 
+/* ---------- imagens flutuantes (ficam por cima da página, embaixo da escrita) ---------- */
+let selObj=null; // {pg,o}
+const objsOf=pg=>pg.objs||(pg.objs=[]);
+function styleObj(im,o){im.style.left=(o.x*scale)+'px';im.style.top=(o.y*scale)+'px';im.style.width=(o.w*scale)+'px';im.style.height=(o.h*scale)+'px'}
+function renderObjs(t){if(!t.ol)return;t.ol.innerHTML='';(t.pg.objs||[]).forEach(o=>{const im=new Image();im.alt='';im.dataset.o=o.id;im.draggable=false;styleObj(im,o);t.ol.appendChild(im);
+  const s=cur.srcs[o.src];imgUrl(s).then(u=>im.src=u).catch(()=>{im.style.background='repeating-linear-gradient(45deg,#eee 0 8px,#ddd 8px 16px)'})})}
+function objEl(pg,o){const t=tileOf(pg);return t&&t.ol&&t.ol.querySelector(`[data-o="${o.id}"]`)}
+function placeSel(){const b=$('selbox');const t=selObj&&tool==='sel'&&tileOf(selObj.pg);if(!t||!cur||!cur.pages.includes(selObj.pg)){b.hidden=true;return}
+  const o=selObj.o;b.hidden=false;b.style.left=(o.x*scale)+'px';b.style.top=(t.top+o.y*scale)+'px';b.style.width=(o.w*scale)+'px';b.style.height=(o.h*scale)+'px'}
+function selectObj(so){selObj=so;placeSel()}
+$('selDel').onclick=()=>{if(!selObj)return;const {pg,o}=selObj,a=objsOf(pg),i=a.indexOf(o);if(i<0)return;a.splice(i,1);selectObj(null);const t=tileOf(pg);if(t)renderObjs(t);touch();
+  const n=cur;toast('Imagem removida','Desfazer',()=>{objsOf(pg).splice(i,0,o);persist(n);if(cur===n){const t=tileOf(pg);if(t)renderObjs(t)}})};
+function hitObj(t,x,y){const a=t.pg.objs||[];for(let i=a.length-1;i>=0;i--){const o=a[i];if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h)return o}return null}
+async function insertFloat(f){
+  if(!f||!cur)return;const n=cur;closePop();
+  if(!n.pages.length){n.pages.push(newBlank());layoutKey='';sizeSheet()}
+  let pg=insAt!=null?n.pages[Math.max(0,insAt-1)]:(centerTile()||{}).pg||n.pages[0];insAt=null;
+  try{const r=await readImg(f),sid='s'+uid(),s={type:'img',name:f.name,k:'src:'+sid,m:r.m};await storeSrc(s,r.bytes);n.srcs[sid]=s;
+    const ph=pageH(n,pg);let w=PAGE*.45,h=w*r.h/r.w;if(h>ph*.5){h=ph*.5;w=h*r.w/r.h}
+    let t=tileOf(pg),cy=ph/2;if(t){const vis=(scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.offsetTop-t.top)/scale;cy=Math.max(h/2+20,Math.min(ph-h/2-20,vis))}
+    const o={id:'o'+uid(),src:sid,x:Math.round((PAGE-w)/2),y:Math.round(cy-h/2),w:Math.round(w),h:Math.round(h)};objsOf(pg).push(o);touch();
+    if(cur===n){if(mode!=='ink')setMode('ink');tool='sel';saveTools();renderBar();layoutKey='';sizeSheet();t=tileOf(pg);if(t)renderObjs(t);selectObj({pg,o})}
+    toast('Arraste para mover e puxe o canto para mudar o tamanho. Escolha uma caneta para voltar a escrever.');
+  }catch(e){toast('Não consegui abrir essa imagem')}
+}
+$('insFloat').onchange=e=>{const f=e.target.files[0];insertFloat(f).finally(()=>e.target.value='')};
+
 /* ---------- margem ajustável ---------- */
 let mEdit=false,mdrag=null;
 function setMEdit(on){mEdit=!!on&&!!cur&&cur.pages.length>0;placeMargin();$('marginBtn').classList.toggle('on',mEdit||!!(cur&&cur.margin))}
@@ -889,6 +928,7 @@ scrollEl.addEventListener('pointerdown',e=>{
   if(touches.size===2&&(mode==='ink'||inSheet(e))){
     if(drawing&&drawing.touch){
       if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
+      if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o);placeSel()}
       lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null}
     const m=mid(),r=sheet.getBoundingClientRect();
     pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,P:{x:m.x-r.left,y:m.y-r.top},r:1,m};
@@ -930,7 +970,7 @@ document.addEventListener('pointermove',e=>{if(e.pointerType==='pen')lastPen=Dat
 scrollEl.addEventListener('scroll',()=>{if(mEdit)placeMargin()},{passive:true});
 
 sheet.addEventListener('pointerdown',e=>{
-  if(!cur||drawing||e.target.closest('.pgbar,.miss'))return;
+  if(!cur||drawing||e.target.closest('.pgbar,.miss,.selbtn'))return;
   const isPen=e.pointerType==='pen'||e.pointerType==='mouse';
   if(e.pointerType==='pen')lastPen=Date.now();
   if(!isPen){
@@ -941,6 +981,10 @@ sheet.addEventListener('pointerdown',e=>{
   const t=tileAtY(e);if(!t)return;
   if(mode!=='ink'&&isPen)setMode('ink');
   closePop();e.preventDefault();try{sheet.setPointerCapture(e.pointerId)}catch(x){}pid=e.pointerId;
+  if(tool==='sel'){const [x,y]=ptOn(e,t);let o=selObj&&selObj.pg===t.pg?selObj.o:null,rz=false;
+    if(o&&Math.hypot((x-(o.x+o.w))*scale,(y-(o.y+o.h))*scale)<30)rz=true;else{o=hitObj(t,x,y)}
+    if(!o){selectObj(null);pid=null;return}
+    selectObj({pg:t.pg,o});dtile=t;drawing={sel:true,rz,o,x0:x,y0:y,orig:{...o},touch:!isPen};return}
   const er=tool==='er'||(e.buttons&32)||((e.buttons&2)&&e.pointerType==='pen')||(!isPen&&finger==='erase');
   if(er){drawing={er:true,removed:[],touch:!isPen};eraseAt(e);return}
   dtile=t;drawing={t:tool,c:color,w:sizes[tool],p:ptOn(e,t),touch:!isPen};placeLive(t);
@@ -950,6 +994,10 @@ sheet.addEventListener('pointermove',e=>{
   if(drawing.touch&&touches.size>1)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   if(drawing.er){evs.forEach(v=>eraseAt(v));return}
+  if(drawing.sel){const [x,y]=ptOn(e,dtile),d=drawing,o=d.o,g=d.orig,tot=PAGE+(cur.margin||0);
+    if(d.rz){const w=Math.max(40,Math.min(tot*1.5,g.w+(x-d.x0)));o.w=Math.round(w);o.h=Math.round(w*g.h/g.w)}
+    else{o.x=Math.round(Math.max(-g.w*.8,Math.min(tot-g.w*.2,g.x+x-d.x0)));o.y=Math.round(Math.max(-g.h*.8,Math.min(dtile.h-g.h*.2,g.y+y-d.y0)))}
+    const im=objEl(dtile.pg,o);if(im)styleObj(im,o);placeSel();return}
   evs.forEach(v=>{const q=ptOn(v,dtile),p=drawing.p,n=p.length;if(Math.hypot(q[0]-p[n-3],q[1]-p[n-2])>.6)p.push(...q)});
   lx.clearRect(0,0,live.width,live.height);drawStroke(lx,drawing,0);
   // escrevendo no fim da última folha em branco: cria a próxima
@@ -957,7 +1005,8 @@ sheet.addEventListener('pointermove',e=>{
 });
 function endStroke(e){
   if(!drawing||(e&&e.pointerId!==pid))return;
-  if(drawing.er){if(drawing.removed.length){undoS.push({del:drawing.removed});redoS=[];touch()}}
+  if(drawing.sel){const o=drawing.o,g=drawing.orig;if(o.x!==g.x||o.y!==g.y||o.w!==g.w)touch()}
+  else if(drawing.er){if(drawing.removed.length){undoS.push({del:drawing.removed});redoS=[];touch()}}
   else{const s={t:drawing.t,c:drawing.c,w:drawing.w,p:drawing.p},t=tileOf(dtile.pg)||dtile;t.pg.ink.push(s);undoS.push({add:s,pg:t.pg});redoS=[];
     if(t.on&&t.ctx)drawStroke(t.ctx,s,0);lx.clearRect(0,0,live.width,live.height);touch()}
   drawing=null;pid=null;dtile=null;
@@ -1012,26 +1061,27 @@ function paperBg(x,hU,x0u,totU,k,paper){
     for(let xx=Math.ceil(x0u/st)*st;xx<=totU;xx+=st){const px=xx*k;x.beginPath();x.moveTo(px,0);x.lineTo(px,H);x.stroke()}}
   else{for(let y=st/2;y<hU;y+=st)for(let xx=Math.ceil(x0u/st)*st+st/2;xx<=totU;xx+=st){x.beginPath();x.arc(xx*k,y*k,Math.max(1,1.3*k),0,7);x.fill()}}
 }
-function pagePNG(n,pg,hU,k,bgFrom){
+function pagePNG(n,pg,hU,k,bgFrom,withInk=true){
   const totU=PAGE+(n.margin||0);
-  if(!pg.ink.length&&bgFrom==null)return Promise.resolve(null);
+  if((!withInk||!pg.ink.length)&&bgFrom==null)return Promise.resolve(null);
   const c=document.createElement('canvas');c.width=Math.round(totU*k);c.height=Math.round(hU*k);const x=c.getContext('2d');
   if(bgFrom!=null)paperBg(x,hU,bgFrom,totU,k,n.paper||'lined');
-  const os=scale,od=dpr;scale=k;dpr=1;try{pg.ink.forEach(s=>drawStroke(x,s,0))}finally{scale=os;dpr=od}
+  if(withInk){const os=scale,od=dpr;scale=k;dpr=1;try{pg.ink.forEach(s=>drawStroke(x,s,0))}finally{scale=os;dpr=od}}
   return new Promise((res,rej)=>c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a))):rej(new Error('png')),'image/png'));
 }
 async function buildPdf(n){
   const L=await getPdfWriter(),out=await L.PDFDocument.create();
-  const M=n.margin||0,ext=(PAGE+M)/PAGE,[sw]=setupWH(n.setup),setW=sw*72/25.4;
+  const M=n.margin||0,ext=(PAGE+M)/PAGE,[sw]=setupWH(n.setup),setW=sw*72/25.4,embImg={};
   const need=async s=>{if(!s)throw Object.assign(new Error('missing'),{src:null});
     if(!pdfWDocs[s.k]){const b=await srcBytes(s);if(!b)throw Object.assign(new Error('missing'),{src:s});
       pdfWDocs[s.k]=s.type==='pdf'?await L.PDFDocument.load(new Uint8Array(b).slice(),{ignoreEncryption:true}):new Uint8Array(b)}
     return pdfWDocs[s.k]};
+  const img=async s=>embImg[s.k]||(embImg[s.k]=await (async()=>{const b=await need(s);return s.m==='image/png'?out.embedPng(b):out.embedJpg(b)})());
   try{
   for(const pg of n.pages){
-    const hU=pageH(n,pg);
+    const hU=pageH(n,pg);let page,box,u;
     if(pg.t==='pdf'){
-      const sd=await need(n.srcs[pg.src]);const [cp]=await out.copyPages(sd,[pg.n-1]);let page=out.addPage(cp);
+      const sd=await need(n.srcs[pg.src]);const [cp]=await out.copyPages(sd,[pg.n-1]);page=out.addPage(cp);
       const cb=page.getCropBox(),rot=((page.getRotation().angle%360)+360)%360;
       const W=rot%180?cb.height:cb.width,H=rot%180?cb.width:cb.height;
       if(rot){ // reposiciona páginas giradas para ficarem "em pé"
@@ -1040,21 +1090,20 @@ async function buildPdf(n){
         const opt=rot===90?{x:0,y:H,rotate:L.degrees(-90)}:rot===180?{x:W,y:H,rotate:L.degrees(180)}:{x:W,y:0,rotate:L.degrees(90)};
         np.drawPage(emb,{...opt,width:cb.width,height:cb.height});page=np;
       }
-      const box=rot?{x:0,y:0,width:W,height:H}:cb,u=box.width/PAGE,extra=M*u;
+      box=rot?{x:0,y:0,width:W,height:H}:cb;u=box.width/PAGE;const extra=M*u;
       if(extra){const mb=page.getMediaBox();
         page.setMediaBox(Math.min(mb.x,box.x),Math.min(mb.y,box.y),Math.max(mb.x+mb.width,box.x+box.width+extra)-Math.min(mb.x,box.x),Math.max(mb.height,box.height));
-        page.setCropBox(box.x,box.y,box.width+extra,box.height)}
-      const png=await pagePNG(n,pg,hU,Math.min(3.2,2.8*u),extra?PAGE:null);
-      if(png){const im=await out.embedPng(png);page.drawImage(im,{x:box.x,y:box.y,width:(PAGE+M)*u,height:hU*u})}
+        page.setCropBox(box.x,box.y,box.width+extra,box.height);
+        const bg=await pagePNG(n,pg,hU,Math.min(3,2.4*u),PAGE,false);page.drawImage(await out.embedPng(bg),{x:box.x,y:box.y,width:(PAGE+M)*u,height:hU*u})}
     }else{
-      const u=setW/PAGE,page=out.addPage([setW*ext,hU*u]);
-      const png=await pagePNG(n,pg,hU,2.8*u*1.6,pg.t==='img'?(M?PAGE:null):0);
-      if(pg.t==='img'){const s=n.srcs[pg.src],b=await need(s);const im=s.m==='image/png'?await out.embedPng(b):await out.embedJpg(b);
-        if(png)page.drawImage(await out.embedPng(png),{x:0,y:0,width:(PAGE+M)*u,height:hU*u});
-        page.drawImage(im,{x:0,y:0,width:setW,height:hU*u});
-        if(png&&pg.ink.length){const ov=await pagePNG(n,pg,hU,2.8*u*1.6,null);if(ov)page.drawImage(await out.embedPng(ov),{x:0,y:0,width:(PAGE+M)*u,height:hU*u})}
-      }else page.drawImage(await out.embedPng(png),{x:0,y:0,width:(PAGE+M)*u,height:hU*u});
+      u=setW/PAGE;page=out.addPage([setW*ext,hU*u]);box={x:0,y:0};
+      const bg=await pagePNG(n,pg,hU,2.8*u*1.6,pg.t==='img'?(M?PAGE:null):0,false);
+      if(bg)page.drawImage(await out.embedPng(bg),{x:0,y:0,width:(PAGE+M)*u,height:hU*u});
+      if(pg.t==='img')page.drawImage(await img(n.srcs[pg.src]),{x:0,y:0,width:setW,height:hU*u});
     }
+    for(const o of pg.objs||[])page.drawImage(await img(n.srcs[o.src]),{x:box.x+o.x*u,y:box.y+(hU-o.y-o.h)*u,width:o.w*u,height:o.h*u});
+    const ink=await pagePNG(n,pg,hU,pg.t==='pdf'?Math.min(3.2,2.8*u):2.8*u*1.6,null,true);
+    if(ink)page.drawImage(await out.embedPng(ink),{x:box.x,y:box.y,width:(PAGE+M)*u,height:hU*u});
   }
   return await out.save();
   }finally{Object.keys(pdfWDocs).forEach(k=>delete pdfWDocs[k])}
