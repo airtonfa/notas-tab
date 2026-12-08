@@ -2,12 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#fbfbfa">
 <title>Notas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +25,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;min-width:44px;border-radius:10px}
 button:focus-visible,input:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -116,6 +120,8 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .fab button+button{background:var(--acc);color:#fff}
 .fab label{flex:1;background:var(--side);color:var(--ink);border:1px solid var(--line);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;cursor:pointer}
 .sidewrap{position:relative;height:100dvh}
+.iosb{margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hl) 35%,var(--card));font-size:14px;line-height:1.4}
+.iosb button{min-height:32px;padding:0 10px;font-weight:700;color:var(--acc)}
 </style>
 
 <div class="app" id="app">
@@ -130,6 +136,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
     <button id="newInk"><svg class="i"><use href="#i-pen"/></svg>Manuscrita</button>
     <label title="Nova nota a partir de PDFs"><svg class="i"><use href="#i-pdf"/></svg>PDF<input type="file" id="newPdf" accept="application/pdf,.pdf" multiple hidden></label>
   </div>
+  <div class="iosb" id="iosBanner" hidden>No iPad, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Assim o app abre em tela cheia e o Safari não apaga as suas notas. <button id="iosX" aria-label="Fechar aviso">OK</button></div>
   <div class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></div>
   <label class="srch"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Buscar nas notas" autocomplete="off"></label>
   <div class="fold" id="fold"></div>
@@ -249,7 +256,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
 </style>
 
 <main class="main" id="main">
-  <div class="blank" id="blank"><div><h2>Abra ou crie uma nota</h2><p class="hint">Escreva com a S Pen direto na folha. Role a página com dois dedos. Um dedo apaga, e o botão lateral da caneta também.</p></div></div>
+  <div class="blank" id="blank"><div><h2>Abra ou crie uma nota</h2><p class="hint" id="blankHint"></p></div></div>
   <div id="editor" style="display:none">
     <div class="top">
       <button class="back" id="back" aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button>
@@ -413,6 +420,13 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const PAGE=1000, OLDPGH=1414, GAPPX=46;
+/* aparelho: iPad (Apple Pencil) ou Android/Galaxy (S Pen). O iPadOS se apresenta como Mac, então olhamos o toque. */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
+const PEN=IOS?'o Apple Pencil':'a S Pen'; // com artigo
+document.documentElement.dataset.dev=IOS?'ipad':'android';
+// o iPad tem menos memória para desenhos: limites menores
+const INKPX=IOS?6e6:12e6;
 const FORMATS={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6],a5:[148,210]};
 let notes={}, meta={folders:['Trabalho','Pessoal']}, cur=null, folder='all', q='';
 let db=null, col=null, mode='text', tool='ball', color='#1d2024', finger='erase', lastPen=0;
@@ -573,7 +587,9 @@ function newNote(kind){
 }
 $('newText').onclick=()=>newNote('text');$('newInk').onclick=()=>newNote('ink');
 function openNote(id,keepScroll){
-  cur=mig(notes[id]);if(!cur)return;
+  const n=mig(notes[id]);if(!n)return;
+  if(!cur||cur.id!==n.id){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(n)}
+  cur=n;
   $('blank').hidden=true;$('editor').style.display='contents';$('app').classList.add('editing');
   $('ttl').value=cur.title||'';$('ed').innerHTML=sanitize(cur.html);
   $('noteFolder').value=cur.folder||'';$('pinBtn').classList.toggle('on',!!cur.pinned);
@@ -598,9 +614,9 @@ $('delBtn').onclick=async()=>{
   n.trashed=true;persist(n);closeNote();
   toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
 };
-function closeNote(){cur=null;setMEdit(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
+function closeNote(){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
 $('copyBtn').onclick=async()=>{const t=(cur.title?cur.title+'\n\n':'')+$('ed').innerText;try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}};
-$('fullBtn').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){toast('Tela cheia indisponível aqui')}};
+$('fullBtn').onclick=async()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)await (d.exitFullscreen||d.webkitExitFullscreen).call(d);else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){toast('Tela cheia indisponível aqui')}};
 
 /* ---------- ferramentas de texto ---------- */
 $('bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
@@ -717,17 +733,29 @@ const tileIO=new IntersectionObserver(es=>es.forEach(en=>{const t=tiles[+en.targ
 const kindLabel=(n,pg)=>pg.t==='pdf'?(n.srcs[pg.src]||{}).name+' · p. '+pg.n:pg.t==='img'?(n.srcs[pg.src]||{}).name||'Imagem':'Folha';
 function sizeSheet(){
   if(!cur)return;const has=cur.pages.length>0;$('sheetw').hidden=!has;$('nopg').hidden=has||mode!=='ink'&&!!cur.html;
-  if(!has){tiles.forEach(t=>{tileIO.unobserve(t.el);t.el.remove();t.bar.remove()});tiles=[];layoutKey='';placeMargin();return}
+  if(!has){tiles.forEach(dropTile);tiles=[];layoutKey='';placeMargin();return}
   const base=$('sheetw').clientWidth;if(!base)return;
   sheet.style.width=Math.round(base*zoom)+'px';const w=sheet.clientWidth;
   const maxTot=Math.max(...cur.pages.map(pTot)),sc=w/maxTot,paper=cur.paper||'lined';
   // limita o tamanho dos canvases quando o zoom está alto (memória do tablet)
-  const maxH=Math.max(...cur.pages.map(p=>pageH(cur,p)))*sc,nd=Math.round(Math.min(window.devicePixelRatio||1,2,Math.sqrt(12e6/(w*maxH)))*100)/100;
+  const maxH=Math.max(...cur.pages.map(p=>pageH(cur,p)))*sc,nd=Math.round(Math.min(window.devicePixelRatio||1,2,Math.sqrt(INKPX/(w*maxH)))*100)/100;
   const key=[cur.id,w,nd,paper,JSON.stringify(cur.setup),cur.pages.map(p=>p.id+':'+Math.round(pageH(cur,p))+':'+pf(p)+':'+Math.round(pE(p))).join(',')].join('|');
   if(key===layoutKey){redraw();placeMargin();return}
   layoutKey=key;scale=sc;dpr=nd;
   sheet.style.setProperty('--rule',(44*sc)+'px');sheet.style.setProperty('--sq',(30*sc)+'px');
-  tiles.forEach(t=>{tileIO.unobserve(t.el);t.el.remove();t.bar.remove()});
+  // mesmas páginas (zoom, margem, tamanho da tela): só reposiciona e mantém a imagem atual até a nova ficar pronta
+  if(tiles.length===cur.pages.length&&tiles.every((t,i)=>t.pg===cur.pages[i]&&t.paper===paper)){
+    let y=0;tiles.forEach(t=>{const pg=t.pg,h=pageH(cur,pg),hp=h*sc,f=pf(pg),tw=pTot(pg)*sc,left=(w-tw)/2;
+      Object.assign(t,{top:y,h,hp,f,tw,left});const el=t.el;el.style.top=y+'px';el.style.height=hp+'px';el.style.left=left+'px';el.style.width=tw+'px';
+      if(t.cnt){t.cnt.style.width=(PAGE*f*sc)+'px';t.cnt.style.height=(h*f*sc)+'px'}
+      let ml=el.querySelector('.ml');if(pmg(pg)){if(!ml){ml=document.createElement('div');ml.className='ml';el.insertBefore(ml,t.ol)}ml.style.left=(PAGE*f*sc)+'px'}else if(ml)ml.remove();
+      t.bar.style.top=(y+hp)+'px';y+=hp+GAPPX;
+      cancelRender(t);t.gen=(t.gen||0)+1;t.done=false;t.fail=false;if(t.on){drawTile(t);renderObjs(t)}});
+    sheet.style.height=y+'px';live.width=live.height=0;placeMargin();placeSel();schedule();
+    if(drawing&&dtile){const nt=tileOf(dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
+    return;
+  }
+  tiles.forEach(dropTile);
   let y=0;const N=cur.pages.length;
   tiles=cur.pages.map((pg,i)=>{
     const h=pageH(cur,pg),hp=h*sc,f=pf(pg),tw=pTot(pg)*sc,left=(w-tw)/2,el=document.createElement('div');el.className='tile';el.dataset.i=i;el.dataset.paper=paper;
@@ -743,19 +771,28 @@ function sizeSheet(){
       `<button data-a="del" title="Remover página" aria-label="Remover página"><svg class="i"><use href="#i-trash"/></svg></button>`+
       `<button class="addh" data-pop="popIns" data-a="add" title="Adicionar depois desta página"><svg class="i"><use href="#i-plus"/></svg></button>`;
     sheet.appendChild(b);
-    const t={pg,i,top:y,h,hp,f,tw,left,el,cnt,ol,bar:b,on:false};y+=hp+GAPPX;return t});
+    const t={pg,i,top:y,h,hp,f,tw,left,el,cnt,ol,bar:b,on:false,paper};y+=hp+GAPPX;return t});
   sheet.style.height=y+'px';
   live.width=live.height=0;placeMargin();placeSel();
   if(drawing&&dtile){const nt=tiles.find(t=>t.pg===dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
 }
 function showTile(t){
-  if(t.on)return;t.on=true;const W=t.tw;
+  if(t.on)return;t.on=true;
   if(!t.ink){t.ink=document.createElement('canvas');t.ink.className='ink';t.el.appendChild(t.ink);t.ctx=t.ink.getContext('2d')}
-  t.ink.style.width=W+'px';t.ink.style.height=t.hp+'px';t.ink.width=Math.round(W*dpr);t.ink.height=Math.round(t.hp*dpr);
-  drawTile(t);renderObjs(t);if(t.pg.t==='pdf')renderPage(t);else if(t.pg.t==='img')showImg(t);
+  drawTile(t);renderObjs(t);if(t.pg.t==='pdf')schedule();else if(t.pg.t==='img')showImg(t);
 }
-function hideTile(t){t.on=false;if(t.ink){t.ink.width=t.ink.height=0}if(t.cv){t.cv.width=t.cv.height=0;t.done=false}}
-function drawTile(t){if(!t.on||!t.ctx)return;t.ctx.clearRect(0,0,t.ink.width,t.ink.height);t.pg.ink.forEach(s=>drawStroke(t.ctx,s,0,t.f))}
+// página longe da tela: libera a memória dos desenhos (volta a desenhar quando ela reaparecer)
+function hideTile(t){t.on=false;cancelRender(t);if(t.ink){t.ink.width=t.ink.height=0}if(t.cv){t.cv.width=t.cv.height=0;t.cv.remove();t.cv=null}t.done=false}
+// a camada de escrita só ocupa memória se a página tiver algo escrito
+// página que sai da tela de vez (outra nota, páginas mudaram): devolve já a memória dos canvases e imagens
+function dropTile(t){tileIO.unobserve(t.el);hideTile(t);if(t.ink){t.ink.width=t.ink.height=0;t.ink.remove();t.ink=t.ctx=null}if(t.img){t.img.removeAttribute('src');t.img.remove();t.img=null}t.el.remove();t.bar.remove()}
+// ao trocar de nota: fecha os PDFs e as imagens que a nova nota não usa (cada PDF aberto tem um leitor próprio, que ocupa muita memória)
+function releaseSources(keep){const used=new Set(Object.values((keep&&keep.srcs)||{}).map(s=>s.k));
+  Object.keys(pdfDocs).forEach(k=>{if(used.has(k))return;const p=pdfDocs[k];delete pdfDocs[k];p.then(d=>d.destroy()).catch(()=>{})});
+  Object.keys(imgUrls).forEach(k=>{if(used.has(k))return;URL.revokeObjectURL(imgUrls[k]);delete imgUrls[k]})}
+function inkSize(t){const need=t.pg.ink.length>0,w=need?Math.round(t.tw*dpr):0,h=need?Math.round(t.hp*dpr):0;
+  t.ink.style.width=t.tw+'px';t.ink.style.height=t.hp+'px';if(t.ink.width!==w)t.ink.width=w;if(t.ink.height!==h)t.ink.height=h}
+function drawTile(t){if(!t.on||!t.ctx)return;inkSize(t);if(!t.ink.width)return;t.ctx.clearRect(0,0,t.ink.width,t.ink.height);t.pg.ink.forEach(s=>drawStroke(t.ctx,s,0,t.f))}
 function redraw(){tiles.forEach(drawTile)}
 const tileOf=pg=>tiles.find(t=>t.pg===pg);
 function placeLive(t){
@@ -768,7 +805,10 @@ const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 let pdfLibP=null;const pdfDocs={},memSrc={},imgUrls={},pdfWDocs={};
 const loadScript=u=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
 // o "worker" roda na própria página (o Claude não permite workers de outro site)
-function getPdfLib(){return pdfLibP||(pdfLibP=(async()=>{await loadScript(PDFJS+'pdf.worker.min.js');await loadScript(PDFJS+'pdf.min.js');
+// No app instalado o leitor roda num worker de verdade (fora da tela principal), então o toque e o zoom não travam.
+// Dentro do Claude, onde workers de outro site não são permitidos, ele roda na própria página.
+const inClaude=!!(window.claude&&claude.use);
+function getPdfLib(){return pdfLibP||(pdfLibP=(async()=>{if(inClaude)await loadScript(PDFJS+'pdf.worker.min.js');await loadScript(PDFJS+'pdf.min.js');
   window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return window.pdfjsLib})().catch(e=>{pdfLibP=null;throw e}))}
 async function srcBytes(s){if(!s)return null;return memSrc[s.k]||(idb?await idbGet(s.k):null)}
 async function storeSrc(s,bytes){memSrc[s.k]=bytes;if(idb&&await idbPut(s.k,bytes))delete memSrc[s.k]}
@@ -785,17 +825,36 @@ function showMissing(t,s){
     }catch(err){toast('Não consegui abrir esse arquivo')}};
   t.el.appendChild(d);
 }
+// fila de renderização: no máximo 2 páginas por vez, a mais perto do centro da tela primeiro;
+// a imagem antiga continua na tela até a nova ficar pronta; nada é desenhado durante o zoom com dois dedos
+let rActive=0,pinching=false;
+const PDFPX=IOS?5e6:8e6; // limite de pixels por página desenhada (memória do tablet)
+function cancelRender(t){if(t.task){try{t.task.cancel()}catch(e){}t.task=null}}
+function schedule(){
+  if(pinching||!cur)return;
+  while(rActive<2){
+    const mid=scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.offsetTop;
+    const c=tiles.filter(t=>t.on&&t.pg.t==='pdf'&&!t.done&&!t.busy&&!t.fail);if(!c.length)return;
+    c.sort((a,b)=>Math.abs(a.top+a.hp/2-mid)-Math.abs(b.top+b.hp/2-mid));renderPage(c[0]);
+  }
+}
 async function renderPage(t){
-  if(t.done||t.busy)return;t.busy=true;const n=cur;let failed=false;const s=n.srcs[t.pg.src];
+  t.busy=true;rActive++;const n=cur,s=n.srcs[t.pg.src],gen=t.gen=(t.gen||0)+1;let cv=null;
   try{
-    const doc=await pdfDoc(s);if(n!==cur||!t.on)return;
+    const doc=await pdfDoc(s);if(n!==cur||!t.on||gen!==t.gen)return;
     const page=await doc.getPage(t.pg.n),vp1=page.getViewport({scale:1});
-    const vp=page.getViewport({scale:(PAGE*t.f*scale*dpr)/vp1.width});
-    if(!t.cv){t.cv=document.createElement('canvas');t.cnt.appendChild(t.cv)}
-    t.cv.width=Math.round(vp.width);t.cv.height=Math.round(vp.height);
-    await page.render({canvasContext:t.cv.getContext('2d'),viewport:vp}).promise;t.done=t.on;
-  }catch(e){failed=true;if(e&&e.message==='missing'){if(n===cur)showMissing(t,s)}else if(n===cur)toast('Não foi possível mostrar o PDF agora')}
-  finally{t.busy=false;if(!failed&&t.on&&!t.done&&n===cur)setTimeout(()=>renderPage(t),300)}
+    const cssW=PAGE*t.f*scale,cssH=t.h*t.f*scale,k=Math.min(dpr,Math.sqrt(PDFPX/(cssW*cssH)));
+    const vp=page.getViewport({scale:cssW*k/vp1.width});
+    cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    t.task=page.render({canvasContext:cv.getContext('2d'),viewport:vp});await t.task.promise;t.task=null;
+    if(n!==cur||!t.on||gen!==t.gen){cv.width=cv.height=0;return}
+    if(t.cv){t.cv.replaceWith(cv);t.cv.width=t.cv.height=0}else t.cnt.appendChild(cv);t.cv=cv;t.done=true;
+    try{page.cleanup()}catch(e){}
+  }catch(e){if(cv)cv.width=cv.height=0;
+    if(e&&e.name==='RenderingCancelledException'){}
+    else if(e&&e.message==='missing'){t.fail=true;if(n===cur)showMissing(t,s)}
+    else{t.fail=true;setTimeout(()=>{t.fail=false;schedule()},2000);if(n===cur)toast('Não foi possível mostrar uma página do PDF agora')}}
+  finally{t.busy=false;rActive--;schedule()}
 }
 async function imgUrl(s){if(imgUrls[s.k])return imgUrls[s.k];const b=await srcBytes(s);if(!b)throw new Error('missing');return imgUrls[s.k]=URL.createObjectURL(new Blob([b],{type:s.m||'image/jpeg'}))}
 async function showImg(t){if(t.img)return;const s=cur.srcs[t.pg.src];
@@ -973,7 +1032,7 @@ const dist=()=>{const v=[...touches.values()];return Math.hypot(v[0].x-v[1].x,v[
 const inSheet=e=>sheet.contains(e.target);
 function undoErase(rm){rm.slice().reverse().forEach(d=>d.pg.ink.splice(Math.min(d.i,d.pg.ink.length),0,d.s))}
 // dois dedos: rolam (em qualquer direção) e, se abrirem/fecharem, dão zoom.
-// Palma (toque largo) e toques enquanto a S Pen está perto da tela não contam.
+// Palma (toque largo) e toques enquanto a caneta está perto da tela não contam.
 const palmLike=e=>(e.width||0)>38||(e.height||0)>38;
 scrollEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;
@@ -993,15 +1052,15 @@ scrollEl.addEventListener('pointermove',e=>{
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(!pan||touches.size<2)return;
   const m=mid();let r=dist()/pan.d0;
-  if(!pan.zooming&&Math.abs(r-1)>.08){pan.zooming=true;pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
+  if(!pan.zooming&&Math.abs(r-1)>.08){pan.zooming=true;pinching=true;sheet.style.willChange='transform';tiles.forEach(cancelRender);pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
   if(!pan.zooming){scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);return}
   r=Math.max(ZMIN/pan.z0,Math.min(ZMAX/pan.z0,r));pan.r=r;pan.m=m;
   const tx=(m.x-pan.x)+pan.P.x*(1-r),ty=(m.y-pan.y)+pan.P.y*(1-r);
   sheet.style.transform=`translate(${tx}px,${ty}px) scale(${r})`;
 },true);
 function endPinch(){
-  const p=pan;pan=null;if(!p||!p.zooming)return;
-  sheet.style.transform='';const oldW=sheet.clientWidth;setZoom(p.z0*p.r,true);
+  const p=pan;pan=null;if(!p||!p.zooming)return;pinching=false;
+  sheet.style.transform='';sheet.style.willChange='';const oldW=sheet.clientWidth;setZoom(p.z0*p.r,true);
   const k=sheet.clientWidth/oldW,nr=sheet.getBoundingClientRect();
   scrollEl.scrollLeft+=nr.left+p.P.x*k-p.m.x;scrollEl.scrollTop+=nr.top+p.P.y*k-p.m.y;
 }
@@ -1062,10 +1121,17 @@ function endStroke(e){
   if(drawing.sel){const o=drawing.o,g=drawing.orig;if(o.x!==g.x||o.y!==g.y||o.w!==g.w)touch()}
   else if(drawing.er){if(drawing.removed.length){undoS.push({del:drawing.removed});redoS=[];touch()}}
   else{const s={t:drawing.t,c:drawing.c,w:drawing.w,p:drawing.p},t=tileOf(dtile.pg)||dtile;t.pg.ink.push(s);undoS.push({add:s,pg:t.pg});redoS=[];
-    if(t.on&&t.ctx)drawStroke(t.ctx,s,0,t.f);lx.clearRect(0,0,live.width,live.height);touch()}
+    if(t.on)drawTile(t);lx.clearRect(0,0,live.width,live.height);touch()}
   drawing=null;pid=null;dtile=null;
 }
-sheet.addEventListener('pointerup',endStroke);sheet.addEventListener('pointercancel',endStroke);
+sheet.addEventListener('pointerup',endStroke);
+// o sistema cancelou o toque (no iPad e no Android isso costuma ser a palma): desfaz o que o dedo fez
+sheet.addEventListener('pointercancel',e=>{
+  if(drawing&&e.pointerId===pid&&drawing.touch){
+    if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
+    if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
+    lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null;return}
+  endStroke(e)});
 function eraseAt(e){
   const t=tileAtY(e);if(!t)return;const [x,y]=ptOn(e,t),R=(4+sizes.er)/t.f,ink=t.pg.ink;let hit=false;
   for(let i=ink.length-1;i>=0;i--){const p=ink[i].p;
@@ -1225,12 +1291,22 @@ $('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeho
 
 /* ---------- início ---------- */
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+const HOWTO='Role a página com dois dedos e use a pinça para o zoom. Um dedo apaga'+(IOS?'.':', e o botão lateral da S Pen também.');
+$('blankHint').textContent='Escreva com '+PEN+' direto na folha. '+HOWTO;
+// tela cheia: some o botão onde o navegador não oferece (iPad) ou o app já abre em tela cheia
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)||(IOS&&STANDALONE))$('fullBtn').hidden=true;
+// Safari: bloqueia o zoom da página inteira (o zoom é o do app)
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+// pede ao navegador para não apagar os dados do app (o Safari apaga sites parados há 7 dias, menos os da Tela de Início)
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(IOS&&!STANDALONE&&!inClaude&&!localStorage.getItem('notas-ios-ok'))$('iosBanner').hidden=false;
+$('iosX').onclick=()=>{$('iosBanner').hidden=true;try{localStorage.setItem('notas-ios-ok','1')}catch(e){}};
 (async()=>{
 await loadLocal();
 if(!Object.keys(notes).length){
   const n={id:'n'+uid(),v:3,title:'Bem-vindo às suas notas',folder:'',pinned:true,created:Date.now(),updated:Date.now(),pages:[newBlank()],srcs:{},setup:{...defSetup},mg:null,paper:'lined',
-    html:'<h2>Como usar no Galaxy Tab</h2><ul class="todo"><li class="done">Abrir o app</li><li>Escrever na folha abaixo com a S Pen</li><li>Adicionar um PDF ou uma foto pelo botão de inserir</li><li>Arrastar a barra de ferramentas para onde preferir</li></ul><div>Role a página com dois dedos. Um dedo apaga, e o botão lateral da caneta também.</div>'};
-  n.txt='Como usar no Galaxy Tab Abrir o app Escrever na folha abaixo com a S Pen';notes[n.id]=n;saveLocal();
+    html:`<h2>Como usar no ${IOS?'iPad':'Galaxy Tab'}</h2><ul class="todo"><li class="done">Abrir o app</li><li>Escrever na folha abaixo com ${PEN}</li><li>Adicionar um PDF ou uma foto pelo botão Inserir</li><li>Arrastar a barra de ferramentas para onde preferir</li></ul><div>${HOWTO}</div>`};
+  n.txt='Como usar no '+(IOS?'iPad':'Galaxy Tab')+' Abrir o app Escrever na folha abaixo com '+PEN;notes[n.id]=n;saveLocal();
 }
 renderFolders();renderList();renderBar();placeBar();
 if(matchMedia('(min-width:761px)').matches){const v=visible();if(v[0])openNote(v[0].id)}

@@ -1,5 +1,5 @@
 // Notas — service worker: funciona offline depois da primeira abertura
-const C = 'notas-v10';
+const C = 'notas-v13';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
