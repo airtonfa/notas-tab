@@ -116,8 +116,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .empty{color:var(--mut);text-align:center;padding:40px 20px;font-size:15px}
 .fab{display:flex;gap:6px;padding:0 12px 10px;font-size:15px}
 .fab button,.fab label{padding:0 6px;white-space:nowrap}
-.fab button{flex:1.2;background:var(--ink);color:var(--bg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px}
-.fab button+button{background:var(--acc);color:#fff}
+.fab button{flex:1;background:var(--ink);color:var(--bg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px}
 .fab label{flex:1;background:var(--side);color:var(--ink);border:1px solid var(--line);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;cursor:pointer}
 .sidewrap{position:relative;height:100dvh}
 .iosb{margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hl) 35%,var(--card));font-size:14px;line-height:1.4}
@@ -132,9 +131,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
     <button id="fullBtn" title="Tela cheia" aria-label="Tela cheia"><svg class="i"><use href="#i-full"/></svg></button>
   </div>
   <div class="fab">
-    <button id="newText"><svg class="i"><use href="#i-plus"/></svg>Texto</button>
-    <button id="newInk"><svg class="i"><use href="#i-pen"/></svg>Manuscrita</button>
-    <label title="Nova nota a partir de PDFs"><svg class="i"><use href="#i-pdf"/></svg>PDF<input type="file" id="newPdf" accept="application/pdf,.pdf" multiple hidden></label>
+    <button id="newNote" title="Nova nota: escreva, digite, ou insira PDF e imagens"><svg class="i"><use href="#i-plus"/></svg>Criar</button>
   </div>
   <div class="iosb" id="iosBanner" hidden>No iPad, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Assim o app abre em tela cheia e o Safari não apaga as suas notas. <button id="iosX" aria-label="Fechar aviso">OK</button></div>
   <div class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></div>
@@ -568,7 +565,7 @@ const hasInk=n=>(n.pages||[]).some(p=>p.ink.length);
 function renderList(){
   const v=visible();
   $('list').innerHTML=v.length?v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}" data-id="${esc(n.id)}"><b>${esc(n.title||'Sem título')}</b><p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?'<svg class="i"><use href="#i-pin"/></svg>':''}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')
-  :`<div class="empty">${q?'Nada encontrado para essa busca.':folder==='trash'?'A lixeira está vazia.':'Nenhuma nota aqui ainda. Toque em Texto ou Manuscrita para começar.'}</div>`;
+  :`<div class="empty">${q?'Nada encontrado para essa busca.':folder==='trash'?'A lixeira está vazia.':'Nenhuma nota aqui ainda. Toque em Criar para começar.'}</div>`;
 }
 $('fold').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
   if(f==='+'){ask('Nova pasta','Dê um nome para a pasta.',true,'Criar').then(v=>{v=(v||'').trim();if(v&&!meta.folders.includes(v)){meta.folders.push(v);saveMeta();folder='f:'+v;renderFolders();renderList()}});return}
@@ -581,11 +578,9 @@ function makeNote(pages){
   const n={id:'n'+uid(),v:3,title:'',html:'',txt:'',pages,srcs:{},setup:{...defSetup},mg:null,paper:'lined',folder:folder.startsWith('f:')?folder.slice(2):'',pinned:folder==='pin',created:Date.now(),updated:Date.now()};
   notes[n.id]=n;if(folder==='trash')folder='all';return n;
 }
-function newNote(kind){
-  const n=makeNote(kind==='ink'?[newBlank()]:[]);persist(n);openNote(n.id);setMode(kind==='ink'?'ink':'text');
-  if(kind!=='ink')setTimeout(()=>$('ttl').focus(),50);
-}
-$('newText').onclick=()=>newNote('text');$('newInk').onclick=()=>newNote('ink');
+// uma nota só para tudo: abre numa folha em branco com a caneta; texto, PDF e imagens entram pela barra de cima
+function newNote(){const n=makeNote([newBlank()]);persist(n);openNote(n.id);setMode('ink')}
+$('newNote').onclick=newNote;
 function openNote(id,keepScroll){
   const n=mig(notes[id]);if(!n)return;
   if(!cur||cur.id!==n.id){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(n)}
@@ -877,13 +872,16 @@ async function readImg(f){
   }finally{URL.revokeObjectURL(url)}
 }
 let insAt=null; // null = no fim; número = depois daquela página (1 = depois da primeira)
+// folha em branco ainda intocada (a da nota recém-criada): o primeiro PDF ou imagem entra no lugar dela
+const untouched=pg=>pg&&pg.t==='blank'&&!(pg.ink&&pg.ink.length)&&!(pg.objs&&pg.objs.length);
 async function addFiles(n,files,type){
-  let at=insAt==null?n.pages.length:insAt,first=null,count=0,fail=0;
+  let at=insAt==null?n.pages.length:insAt,first=null,count=0,fail=0,lone=n.pages.length===1&&untouched(n.pages[0])?n.pages[0]:null;
   for(const f of files){
     try{const sid='s'+uid(),k='src:'+sid;let pgs;
       if(type==='pdf'){const r=await readPdf(f);const s={type:'pdf',name:f.name,k,np:r.pages.length};await storeSrc(s,r.bytes);pdfDocs[k]=Promise.resolve(r.doc);n.srcs[sid]=s;
         pgs=r.pages.map(([w,h],i)=>({id:'p'+uid()+i,t:'pdf',src:sid,n:i+1,w,h,ink:[],mg:n.mg?{...n.mg}:undefined}))}
       else{const r=await readImg(f);const s={type:'img',name:f.name,k,m:r.m};await storeSrc(s,r.bytes);n.srcs[sid]=s;pgs=[{id:'p'+uid(),t:'img',src:sid,w:r.w,h:r.h,ink:[],mg:n.mg?{...n.mg}:undefined}]}
+      if(lone&&n.pages[0]===lone){n.pages.splice(0,1);at=Math.max(0,at-1)}lone=null;
       n.pages.splice(at,0,...pgs);if(first==null)first=at;at+=pgs.length;count+=pgs.length;
     }catch(e){fail++}
   }
@@ -901,10 +899,6 @@ async function insertFiles(files,type){
 $('insPdf').onchange=e=>{const f=e.target.files;insertFiles(f,'pdf').finally(()=>e.target.value='')};
 $('insImg').onchange=e=>{const f=e.target.files;insertFiles(f,'img').finally(()=>e.target.value='')};
 $('insBlank').onclick=()=>{if(!cur)return;const at=insAt==null?cur.pages.length:insAt;cur.pages.splice(at,0,newBlank());insAt=null;closePop();touch();if(mode!=='ink')setMode('ink');layoutKey='';sizeSheet();const t=tiles[at];if(t)scrollEl.scrollTop=sheet.offsetTop+t.top-12};
-$('newPdf').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
-  toast('Abrindo PDF…');const n=makeNote([]);insAt=null;const r=await addFiles(n,files,'pdf');
-  if(!r.count){delete notes[n.id];toast('Não consegui abrir esse PDF (na primeira vez é preciso internet)');return}
-  n.title=files[0].name.replace(/\.pdf$/i,'');if(folder==='pin')folder='all';persist(n);renderFolders();openNote(n.id);toast(r.count+' páginas prontas para anotar')};
 // botões entre as páginas: subir, descer, remover, adicionar depois
 sheet.addEventListener('click',e=>{const b=e.target.closest('.pgbar button');if(!b||!cur)return;const i=+b.closest('.pgbar').dataset.i,P=cur.pages;
   if(b.dataset.a==='add'){insAt=i+1;$('insLab').textContent='Adicionar depois da página '+(i+1);return} // o menu abre pelo data-pop
