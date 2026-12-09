@@ -1036,25 +1036,39 @@ function undoErase(rm){rm.slice().reverse().forEach(d=>d.pg.ink.splice(Math.min(
 // dois dedos: rolam (em qualquer direção) e, se abrirem/fecharem, dão zoom.
 // Palma (toque largo) e toques enquanto a caneta está perto da tela não contam.
 const palmLike=e=>(e.width||0)>38||(e.height||0)>38;
+// Rejeição da palma: o zoom só muda com dois dedos de propósito. Se aparecer palma, caneta ou um terceiro
+// contato, o gesto inteiro é descartado (zoom e rolagem voltam ao que eram) até todos os dedos saírem da tela.
+const downT=new Set();let tBlock=false,t1At=0;
+function cancelTouchDraw(){if(!(drawing&&drawing.touch))return;
+  if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
+  if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
+  lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null}
+function abortGesture(){
+  const p=pan;pan=null;tBlock=true;cancelTouchDraw();if(!p)return;
+  if(p.zooming){pinching=false;sheet.style.transform='';sheet.style.willChange='';layoutKey='';sizeSheet()}
+  scrollEl.scrollTop=p.top;scrollEl.scrollLeft=p.left;
+}
 scrollEl.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='pen'){lastPen=Date.now();if(pan||downT.size)abortGesture();return}
   if(e.pointerType!=='touch')return;
-  if(palmLike(e)||Date.now()-lastPen<700||(drawing&&!drawing.touch))return;
+  downT.add(e.pointerId);if(downT.size===1){tBlock=false;t1At=Date.now()}
+  if(tBlock)return;
+  if(palmLike(e)||Date.now()-lastPen<700||(drawing&&!drawing.touch)||downT.size>2){abortGesture();return}
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size===2&&(mode==='ink'||inSheet(e))){
-    if(drawing&&drawing.touch){
-      if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
-      if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
-      lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null}
+    cancelTouchDraw();
     const m=mid(),r=sheet.getBoundingClientRect();
-    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,P:{x:m.x-r.left,y:m.y-r.top},r:1,m};
+    // dedos que chegam juntos podem dar zoom; um segundo contato atrasado (mão se apoiando) só rola
+    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,canZoom:Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m};
   }
 },true);
 scrollEl.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='touch'||!touches.has(e.pointerId))return;
+  if(e.pointerType!=='touch'||tBlock||!touches.has(e.pointerId))return;
+  if(palmLike(e)||Date.now()-lastPen<700){abortGesture();return} // o contato virou palma ou a caneta chegou perto
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(!pan||touches.size<2)return;
   const m=mid();let r=dist()/pan.d0;
-  if(!pan.zooming&&Math.abs(r-1)>.08){pan.zooming=true;pinching=true;sheet.style.willChange='transform';tiles.forEach(cancelRender);pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
+  if(!pan.zooming&&pan.canZoom&&Math.abs(r-1)>.12){pan.zooming=true;pinching=true;sheet.style.willChange='transform';tiles.forEach(cancelRender);pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
   if(!pan.zooming){scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);return}
   r=Math.max(ZMIN/pan.z0,Math.min(ZMAX/pan.z0,r));pan.r=r;pan.m=m;
   const tx=(m.x-pan.x)+pan.P.x*(1-r),ty=(m.y-pan.y)+pan.P.y*(1-r);
@@ -1083,12 +1097,15 @@ function fitPage(){if(!cur||!cur.pages.length)return;const t=centerTile()||tiles
   const n=tiles[t.i];if(n){scrollEl.scrollTop=sheet.offsetTop+n.top-12;scrollEl.scrollLeft=Math.max(0,(scrollEl.scrollWidth-scrollEl.clientWidth)/2)}}
 $('zoomOpts').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;closePop();const z=b.dataset.z;z==='w'?fitWidth():z==='p'?fitPage():zoomTo(+z)};
 function centerTile(){const y=scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.offsetTop;return tiles.find(t=>y<t.top+t.hp+GAPPX)||tiles[tiles.length-1]}
-const tEnd=e=>{if(e.pointerType!=='touch')return;touches.delete(e.pointerId);if(touches.size<2&&pan)endPinch()};
+const tEnd=e=>{if(e.pointerType!=='touch')return;downT.delete(e.pointerId);touches.delete(e.pointerId);
+  if(tBlock){touches.clear();pan=null;if(!downT.size)tBlock=false;return}
+  if(e.type==='pointercancel'&&pan){abortGesture();return} // o sistema cancelou: costuma ser palma
+  if(touches.size<2&&pan)endPinch()};
 scrollEl.addEventListener('pointerup',tEnd,true);scrollEl.addEventListener('pointercancel',tEnd,true);
 sheet.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 scrollEl.addEventListener('touchmove',e=>{if(mode==='ink')e.preventDefault()},{passive:false});
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('pointermove',e=>{if(e.pointerType==='pen')lastPen=Date.now()},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='pen'){lastPen=Date.now();if(pan)abortGesture()}},{passive:true});
 scrollEl.addEventListener('scroll',()=>{if(mEdit)placeMargin()},{passive:true});
 
 sheet.addEventListener('pointerdown',e=>{
@@ -1096,7 +1113,7 @@ sheet.addEventListener('pointerdown',e=>{
   const isPen=e.pointerType==='pen'||e.pointerType==='mouse';
   if(e.pointerType==='pen')lastPen=Date.now();
   if(!isPen){
-    if(finger==='off'||touches.size>1)return;
+    if(finger==='off'||tBlock||downT.size>1||touches.size>1)return;
     if(Date.now()-lastPen<700)return;          // caneta perto da tela: é a mão apoiada
     if((e.width||0)>38||(e.height||0)>38)return; // contato grande: palma
   }
