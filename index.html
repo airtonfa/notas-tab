@@ -128,7 +128,6 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <aside class="side">
   <div class="sh"><h1>Notas</h1>
     <button id="bakBtn" title="Backup" aria-label="Backup" style="font-size:13px;font-weight:600;padding:0 8px">Backup</button>
-    <button id="fullBtn" title="Tela cheia" aria-label="Tela cheia"><svg class="i"><use href="#i-full"/></svg></button>
   </div>
   <div class="fab">
     <button id="newNote" title="Nova nota: escreva, digite, ou insira PDF e imagens"><svg class="i"><use href="#i-plus"/></svg>Criar</button>
@@ -145,12 +144,13 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .main{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .top{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .top .grow{flex:1}
-.back{display:none}
+.bar .back{display:none}
 .top select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:15px;max-width:170px}
 .top button.on,.bar button.on,.pop button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
-.top .insb{display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 10px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;margin:0 2px}
-.top .zoomb{min-width:62px;padding:0 8px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
-.top .vsep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.bar .zoomb{min-width:56px;padding:0 6px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.work[data-dock=left] .bar .zoomb,.work[data-dock=right] .bar .zoomb{min-width:44px;padding:0 2px;font-size:12px;letter-spacing:-.02em}
+.app.focus .top{display:none}
+.app.focus .bar .back{display:grid}
 /* área de trabalho: a barra de ferramentas pode ficar presa em qualquer borda ou flutuar */
 .work{flex:1;min-height:0;display:grid;position:relative}
 .work[data-dock=top]{grid-template:"bar" auto "vp" minmax(0,1fr)/minmax(0,1fr)}
@@ -165,7 +165,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .work[data-dock=bottom] .bar{border-top:1px solid var(--line);overflow-x:auto}
 .work[data-dock=left] .bar{border-right:1px solid var(--line)}
 .work[data-dock=right] .bar{border-left:1px solid var(--line)}
-.work[data-dock=left] .bar,.work[data-dock=right] .bar{flex-direction:column;overflow-y:auto;padding:6px 4px}
+.work[data-dock=left] .bar,.work[data-dock=right] .bar{flex-direction:column;flex-wrap:wrap;align-content:flex-start;overflow-y:auto;padding:6px 4px}
 .work[data-dock=float] .bar{position:absolute;flex-wrap:wrap;max-width:calc(100% - 16px);border-radius:16px;box-shadow:0 6px 24px #0000002a,0 1px 3px #0002;border:1px solid var(--line);background:var(--card);padding:4px 6px}
 .bar .sep{flex:none;background:var(--line);width:1px;height:26px;margin:0 4px}
 .work[data-dock=left] .bar .sep,.work[data-dock=right] .bar .sep{width:26px;height:1px;margin:4px 0}
@@ -249,7 +249,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}
  .app.editing .sidewrap{display:none}.app:not(.editing) .main{display:none}
- .back{display:inline-flex;align-items:center;justify-content:center}
+ .bar .back{display:grid}
 }
 </style>
 
@@ -257,14 +257,6 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
   <div class="blank" id="blank"><div><h2>Abra ou crie uma nota</h2><p class="hint" id="blankHint"></p></div></div>
   <div id="editor" style="display:none">
     <div class="top">
-      <button class="back" id="back" aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button>
-      <button id="focusBtn" title="Tela cheia: esconde a lista e os botões do Android" aria-label="Tela cheia"><svg class="i"><use href="#i-full"/></svg></button>
-      <button id="mText" title="Digitar" aria-label="Modo texto"><svg class="i"><use href="#i-text"/></svg></button>
-      <button id="mInk" title="Escrever à mão" aria-label="Modo caneta"><svg class="i"><use href="#i-pen"/></svg></button>
-      <span class="vsep"></span>
-      <button id="insBtn" class="insb" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg><span>Inserir</span></button>
-      <button id="setupBtn" title="Formato do papel" aria-label="Formato do papel"><svg class="i"><use href="#i-setup"/></svg></button>
-      <button id="zoomBtn" class="zoomb" data-pop="popZoom" title="Zoom" aria-label="Zoom"><span id="zoomVal">100%</span></button>
       <span class="grow"></span>
       <select id="noteFolder" aria-label="Pasta da nota"></select>
       <button id="expBtn" title="Exportar PDF anotado" aria-label="Exportar PDF anotado"><svg class="i"><use href="#i-export"/></svg></button>
@@ -274,6 +266,13 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
     <div class="work" id="work" data-dock="top">
       <div class="bar" id="bar">
         <button class="grip" id="grip" title="Arraste para mover a barra; toque para prender numa borda" aria-label="Mover ou prender a barra"><svg class="i"><use href="#i-grip"/></svg></button>
+        <button class="back" id="back" title="Voltar à lista" aria-label="Voltar à lista"><svg class="i"><use href="#i-back"/></svg></button>
+        <button id="mText" title="Digitar" aria-label="Modo texto"><svg class="i"><use href="#i-text"/></svg></button>
+        <button id="mInk" title="Escrever à mão (tela cheia)" aria-label="Modo caneta"><svg class="i"><use href="#i-pen"/></svg></button>
+        <button id="insBtn" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg></button>
+        <button id="setupBtn" title="Formato do papel" aria-label="Formato do papel"><svg class="i"><use href="#i-setup"/></svg></button>
+        <button id="zoomBtn" class="zoomb" data-pop="popZoom" title="Zoom" aria-label="Zoom"><span id="zoomVal">100%</span></button>
+        <span class="sep"></span>
         <span id="barText" style="display:contents">
           <button data-c="bold" title="Negrito" aria-label="Negrito"><svg class="i"><use href="#i-bold"/></svg></button>
           <button data-c="italic" title="Itálico" aria-label="Itálico"><svg class="i"><use href="#i-italic"/></svg></button>
@@ -294,7 +293,6 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
           <span class="sep"></span>
           <button id="colBtn" data-pop="popCol" title="Cor e espessura" aria-label="Cor e espessura"><span class="sw" id="colSw"></span></button>
           <button id="paperBtn" data-pop="popPaper" title="Tipo de folha" aria-label="Tipo de folha"><svg class="i"><use href="#i-p-lined" id="paperUse"/></svg></button>
-          <button id="insBar" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg></button>
           <button id="marginBtn" title="Margem: arraste a linha para ajustar" aria-label="Ajustar margem"><svg class="i"><use href="#i-margin"/></svg></button>
           <span class="sep"></span>
           <button id="iUndo" title="Desfazer" aria-label="Desfazer"><svg class="i"><use href="#i-undo"/></svg></button>
@@ -603,7 +601,7 @@ let rl;const renderListSoon=()=>{clearTimeout(rl);rl=setTimeout(renderList,300)}
 $('ttl').oninput=()=>{lastInput=Date.now();cur.title=$('ttl').value;touch()};
 $('ed').oninput=()=>{lastInput=Date.now();cur.html=$('ed').innerHTML;cur.txt=$('ed').innerText.replace(/\s+/g,' ').trim();touch()};
 $('noteFolder').onchange=e=>{cur.folder=e.target.value;touch();renderList()};
-$('back').onclick=()=>{$('app').classList.remove('editing');renderList()};
+$('back').onclick=()=>{setFocus(false);$('app').classList.remove('editing');renderList()};
 function dropSources(n){Object.values(n.srcs||{}).forEach(s=>{idbDel(s.k);delete memSrc[s.k];delete pdfDocs[s.k];delete pdfWDocs[s.k]})}
 $('delBtn').onclick=async()=>{
   const n=cur;
@@ -611,9 +609,8 @@ $('delBtn').onclick=async()=>{
   n.trashed=true;persist(n);closeNote();
   toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
 };
-function closeNote(){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
+function closeNote(){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
 $('copyBtn').onclick=async()=>{const t=(cur.title?cur.title+'\n\n':'')+$('ed').innerText;try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}};
-$('fullBtn').onclick=async()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)await (d.exitFullscreen||d.webkitExitFullscreen).call(d);else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){toast('Tela cheia indisponível aqui')}};
 
 /* ---------- ferramentas de texto ---------- */
 $('bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
@@ -634,6 +631,7 @@ function setMode(m){mode=m;$('mText').classList.toggle('on',m==='text');$('mInk'
   $('barText').hidden=m!=='text';$('barInk').hidden=m!=='ink';$('scroll').classList.toggle('inkmode',m==='ink');
   if(m==='ink'&&cur&&!cur.pages.length){cur.pages.push(newBlank());touch();sizeSheet()}
   if(m!=='ink')setMEdit(false);
+  setFocus(m==='ink');if(m==='ink')goFull();
   edVis();closePop();placeBar();
   if(m==='ink'&&cur&&cur.html)$('sheet').scrollIntoView({block:'nearest'});}
 $('mText').onclick=()=>{setMode('text');$('ed').focus()};$('mInk').onclick=()=>setMode('ink');
@@ -666,12 +664,12 @@ $('fingerBtn').onclick=()=>{finger={erase:'draw',draw:'off',off:'erase'}[finger]
 $('size').oninput=e=>{sizes[tool]=+e.target.value;$('sizeOut').textContent=sizes[tool];saveTools();drawPreview()};
 $('cpick').oninput=e=>{color=e.target.value;saveTools();renderBar()};
 // tela cheia: esconde a lista e pede tela cheia ao navegador (no Android some a barra de status e os botões de navegação)
-const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function setFocus(on){$('app').classList.toggle('focus',on);$('focusBtn').classList.toggle('on',on);setTimeout(()=>{sizeSheet();placeBar()},80)}
-$('focusBtn').onclick=async()=>{const d=document,el=d.documentElement,on=!$('app').classList.contains('focus');setFocus(on);
-  try{if(on&&!fsEl())await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});else if(!on&&fsEl())await (d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}};
-// saiu da tela cheia pelo gesto de voltar do Android: mostra a lista de novo
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl()&&$('app').classList.contains('focus'))setFocus(false)}));
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
+// modo caneta = foco: esconde a lista e a barra de cima e pede tela cheia (no Android somem a barra de status e os botões de navegação)
+function setFocus(on){const a=$('app');if(a.classList.contains('focus')===on)return;a.classList.toggle('focus',on);setTimeout(()=>{sizeSheet();placeBar()},80)}
+function goFull(){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(fsEl()||!f||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return;try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{sizeSheet();placeBar()},80)));
 $('paper').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;cur.paper=b.dataset.p;layoutKey='';sizeSheet();renderBar();touch()};
 
 /* menus que abrem ao lado do botão, longe da borda onde a barra está */
@@ -689,7 +687,7 @@ function openPop(id,anchor){
 }
 function closePop(){if(popOpen)popOpen.hidden=true;popOpen=popAnchor=null}
 document.addEventListener('pointerdown',e=>{if(popOpen&&!popOpen.contains(e.target)&&!e.target.closest('[data-pop]'))closePop()},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b&&!b.closest('.pop')){if(b.id==='insBtn'||b.id==='nopgBtn'||b.id==='insBar')insAt=null;if(b.dataset.pop==='popIns')$('insLab').textContent=insAt==null?'Adicionar no fim':'Adicionar depois da página '+insAt;openPop(b.dataset.pop,b)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b&&!b.closest('.pop')){if(b.id==='insBtn'||b.id==='nopgBtn')insAt=null;if(b.dataset.pop==='popIns')$('insLab').textContent=insAt==null?'Adicionar no fim':'Adicionar depois da página '+insAt;openPop(b.dataset.pop,b)}});
 
 /* barra: arrastar pela alça move/solta numa borda; tocar na alça abre as opções */
 const work=$('work'),bar=$('bar');
@@ -1319,8 +1317,6 @@ $('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeho
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const HOWTO='Role a página com dois dedos e use a pinça para o zoom. Um dedo apaga'+(IOS?'.':', e o botão lateral da S Pen também.');
 $('blankHint').textContent='Escreva com '+PEN+' direto na folha. '+HOWTO;
-// tela cheia: some o botão onde o navegador não oferece (iPad) ou o app já abre em tela cheia
-if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)||(IOS&&STANDALONE))$('fullBtn').hidden=true;
 // Safari: bloqueia o zoom da página inteira (o zoom é o do app)
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 // pede ao navegador para não apagar os dados do app (o Safari apaga sites parados há 7 dias, menos os da Tela de Início)
