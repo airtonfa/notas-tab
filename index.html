@@ -129,7 +129,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <div class="app" id="app">
 <div class="sidewrap">
 <aside class="side">
-  <div class="sh"><h1>Notas</h1>
+  <div class="sh"><h1 id="homeBtn" title="Página principal">Notas</h1>
     <button id="bakBtn" title="Backup" aria-label="Backup" style="font-size:13px;font-weight:600;padding:0 8px">Backup</button>
   </div>
   <div class="fab">
@@ -147,7 +147,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .main{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .top{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .top .grow{flex:1}
-.bar .back{display:none}
+.sh h1{cursor:pointer}
 .top select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:15px;max-width:170px}
 .top button.on,.bar button.on,.pop button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
 .bar .zoomb{min-width:56px;padding:0 6px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
@@ -241,8 +241,20 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .mline{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--acc)}
 .mknob{position:absolute;top:50%;left:-26px;width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;pointer-events:auto;touch-action:none;box-shadow:0 4px 14px #0004;display:grid;place-items:center;transform:translateY(-50%);cursor:ew-resize}
 .mpct{position:absolute;top:calc(50% + 34px);left:-40px;width:80px;text-align:center;font-size:13px;font-weight:700;color:var(--acc);background:var(--card);border-radius:8px;padding:2px 0;box-shadow:0 1px 4px #0002}
-.blank{flex:1;display:grid;place-items:center;color:var(--mut);text-align:center;padding:30px}
-.blank h2{font:600 30px/1.1 Newsreader,Georgia,serif;color:var(--ink);margin:0 0 8px}
+.home{flex:1;overflow-y:auto;padding:22px clamp(14px,2.4vw,34px) calc(60px + env(safe-area-inset-bottom))}
+.home h2{font:600 30px/1.1 Newsreader,Georgia,serif;color:var(--ink);margin:0 0 4px}
+.home .hint{color:var(--mut);font-size:14px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px 18px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:0;min-width:0;border-radius:12px}
+.card .th{display:block;aspect-ratio:3/4;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px #0001}
+.card .th img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.card .th.tx{padding:10px;font-size:12px;line-height:1.35;color:#555;white-space:normal;word-break:break-word}
+.card.on .th{box-shadow:0 0 0 2px var(--acc)}
+.card b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.card b.hwt{white-space:normal}.card b.hwt svg{display:block;height:26px;max-width:100%}
+.card small{font-size:12px;color:var(--mut);display:flex;gap:5px;align-items:center;padding:0 2px}.card small svg{width:13px;height:13px}
+.list.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 14px;padding:4px 14px calc(40px + env(safe-area-inset-bottom));align-content:start}
+.ttl.sub{font-size:clamp(17px,2vw,21px);font-weight:500;line-height:1.3;color:var(--mut);margin-top:2px}
 .hint{font-size:14px;max-width:34em;margin:auto}
 /* menus que abrem a partir da barra */
 .pop{position:fixed;z-index:15;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #0003;padding:10px;max-width:calc(100vw - 16px)}
@@ -264,7 +276,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
 </style>
 
 <main class="main" id="main">
-  <div class="blank" id="blank"><div><h2>Abra ou crie uma nota</h2><p class="hint" id="blankHint"></p></div></div>
+  <div class="home" id="blank"><h2 id="homeT">Todas as notas</h2><p class="hint" id="blankHint"></p><div class="grid" id="grid"></div></div>
   <div id="editor" style="display:none">
     <div class="top">
       <span class="grow"></span>
@@ -276,7 +288,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
     <div class="work" id="work" data-dock="top">
       <div class="bar" id="bar">
         <button class="grip" id="grip" title="Arraste para mover a barra; toque para prender numa borda" aria-label="Mover ou prender a barra"><svg class="i"><use href="#i-grip"/></svg></button>
-        <button class="back" id="back" title="Voltar à lista" aria-label="Voltar à lista"><svg class="i"><use href="#i-back"/></svg></button>
+        <button class="back" id="back" title="Página principal" aria-label="Voltar à página principal"><svg class="i"><use href="#i-back"/></svg></button>
         <button id="mText" title="Digitar" aria-label="Modo texto"><svg class="i"><use href="#i-text"/></svg></button>
         <button id="mInk" title="Escrever à mão (tela cheia)" aria-label="Modo caneta"><svg class="i"><use href="#i-pen"/></svg></button>
         <button id="insBtn" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg></button>
@@ -313,8 +325,8 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
       <div class="vp" id="vp">
         <div class="scroll" id="scroll">
           <div class="page">
-            <input class="ttl" id="ttl" placeholder="Título" autocomplete="off">
             <div class="tink" id="tink" hidden><canvas id="tcv"></canvas><span class="tph" id="tph">Escreva o título aqui</span><button class="tclr" id="tClr" title="Apagar o título escrito à mão" aria-label="Apagar o título escrito à mão" hidden><svg class="i"><use href="#i-trash"/></svg></button></div>
+            <input class="ttl" id="ttl" placeholder="Título" autocomplete="off">
             <div class="meta" id="meta"></div>
             <div class="ed" id="ed" contenteditable="true" data-ph="Comece a escrever…"></div>
             <div class="nopg" id="nopg" hidden>Esta nota ainda não tem folhas.
@@ -617,16 +629,60 @@ function ttSVG(n){const key=n.id+':'+n.updated;let v=ttCache.get(key);if(v)retur
     const hl=s.t==='hl';return `<path d="${d}" fill="none" stroke="${esc(s.c)}" stroke-width="${(hl?s.w*2.2:s.w)}" stroke-linecap="${hl?'butt':'round'}" stroke-linejoin="round"${hl?' opacity=".38"':''}/>`}).join('');
   v=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${paths}</svg>`;
   if(ttCache.size>300)ttCache.clear();ttCache.set(key,v);return v}
+const narrowMQ=matchMedia('(max-width:760px)');
+const PINSVG='<svg class="i"><use href="#i-pin"/></svg>';
+const titleHTML=n=>hasTT(n)?`<b class="hwt" aria-label="${esc(n.title||'Título escrito à mão')}">${ttSVG(n)}</b>`:`<b>${esc(n.title||'Sem título')}</b>`;
+// card da página principal: miniatura da primeira página (ou o começo do texto, se a nota não tem folhas)
+function cardHTML(n){const pg=n.pages&&n.pages[0],url=pg?thumbFor(n):null;
+  const th=pg?`<span class="th"><img data-th="${esc(n.id)}" alt="" ${url?`src="${url}"`:'hidden'}></span>`:`<span class="th tx">${esc((n.txt||'').slice(0,260))||'Vazia'}</span>`;
+  return `<button class="card ${cur&&cur.id===n.id?'on':''}" data-id="${esc(n.id)}">${th}${titleHTML(n)}<small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${n.folder?' · '+esc(n.folder):''}</small></button>`}
 function renderList(){
-  const v=visible();
-  $('list').innerHTML=v.length?v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}" data-id="${esc(n.id)}">${hasTT(n)?`<b class="hwt" aria-label="${esc(n.title||'Título escrito à mão')}">${ttSVG(n)}</b>`:`<b>${esc(n.title||'Sem título')}</b>`}<p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?'<svg class="i"><use href="#i-pin"/></svg>':''}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')
-  :`<div class="empty">${q?'Nada encontrado para essa busca.':folder==='trash'?'A lixeira está vazia.':'Nenhuma nota aqui ainda. Toque em Criar para começar.'}</div>`;
+  const v=visible(),home=!$('app').classList.contains('editing'),cards=home&&narrowMQ.matches;
+  const empty=`<div class="empty">${q?'Nada encontrado para essa busca.':folder==='trash'?'A lixeira está vazia.':'Nenhuma nota aqui ainda. Toque em Criar para começar.'}</div>`;
+  $('list').classList.toggle('cards',cards);
+  $('list').innerHTML=v.length?(cards?v.map(cardHTML).join(''):v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}" data-id="${esc(n.id)}">${titleHTML(n)}<p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')):empty;
+  $('homeT').textContent=folder==='all'?'Todas as notas':folder==='pin'?'Fixadas':folder==='trash'?'Lixeira':folder.slice(2);
+  if(home&&!narrowMQ.matches)$('grid').innerHTML=v.length?v.map(cardHTML).join(''):empty;
 }
+narrowMQ.addEventListener('change',()=>renderList());
+
+/* ---------- miniaturas da primeira página ----------
+   Feitas aos poucos, uma de cada vez, só quando a página principal aparece; guardadas no tablet (th:<id>) e refeitas quando a nota muda. */
+const thumbs=new Map(),TW=300;let thQ=[],thBusy=false;
+function thumbFor(n){const c=thumbs.get(n.id);if(c&&c.u===n.updated)return c.url;
+  if(!thQ.includes(n.id))thQ.push(n.id);setTimeout(thRun,0);return c?c.url:null}
+async function thRun(){if(thBusy)return;thBusy=true;
+  try{while(thQ.length){const id=thQ.shift(),n=notes[id];if(!n||!n.pages||!n.pages.length)continue;
+    const c=thumbs.get(id),u=n.updated;if(c&&c.u===u)continue;
+    const rec=idb?await idbGet('th:'+id):null;let bytes=null;
+    if(rec&&rec.u===u)bytes=rec.b;
+    else{try{bytes=await makeThumb(n)}catch(e){bytes=null}
+      if(bytes&&idb&&notes[id]&&notes[id].updated===u)await idbPut('th:'+id,{u,b:bytes})}
+    if(c&&c.url)URL.revokeObjectURL(c.url);
+    const url=bytes?URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})):null;thumbs.set(id,{u,url});
+    if(url)document.querySelectorAll('img[data-th]').forEach(im=>{if(im.dataset.th===id){im.src=url;im.hidden=false}});
+  }}finally{thBusy=false}}
+function dropThumb(id){const c=thumbs.get(id);if(c&&c.url)URL.revokeObjectURL(c.url);thumbs.delete(id);if(idb)idbDel('th:'+id)}
+async function bitmap(s){const b=await srcBytes(s);return b?createImageBitmap(new Blob([b],{type:s.m||'image/jpeg'})):null}
+async function makeThumb(n){
+  const pg=n.pages[0],hU=pageH(n,pg),totU=pTot(pg),f=pf(pg),k=TW/totU,s=n.srcs[pg.src];
+  const c=document.createElement('canvas');c.width=TW;c.height=Math.round(Math.min(hU,totU*1.42)*k);const x=c.getContext('2d');
+  paperBg(x,hU,0,totU,k,pg.t==='blank'?(n.paper||'lined'):'plain');
+  const cw=PAGE*f*k,ch=hU*f*k;
+  if(pg.t==='pdf'&&s){const doc=await pdfDoc(s),page=await doc.getPage(pg.n),vp1=page.getViewport({scale:1}),vp=page.getViewport({scale:cw/vp1.width});
+    const t=document.createElement('canvas');t.width=Math.round(vp.width);t.height=Math.round(vp.height);
+    await page.render({canvasContext:t.getContext('2d'),viewport:vp}).promise;x.drawImage(t,0,0,cw,ch);t.width=t.height=0;try{page.cleanup()}catch(e){}
+    if(!cur||!Object.values(cur.srcs||{}).some(z=>z.k===s.k)){const p=pdfDocs[s.k];delete pdfDocs[s.k];if(p)p.then(d=>d.destroy()).catch(()=>{})}}
+  else if(pg.t==='img'&&s){const bm=await bitmap(s);if(bm){x.drawImage(bm,0,0,cw,ch);bm.close&&bm.close()}}
+  for(const o of pg.objs||[]){try{const bm=await bitmap(n.srcs[o.src]);if(bm){x.drawImage(bm,o.x*k*f,o.y*k*f,o.w*k*f,o.h*k*f);bm.close&&bm.close()}}catch(e){}}
+  const os=scale,od=dpr;scale=k;dpr=1;try{pg.ink.forEach(st=>drawStroke(x,st,0,f))}finally{scale=os;dpr=od}
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;return b?new Uint8Array(await b.arrayBuffer()):null}
 $('fold').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
   if(f==='+'){ask('Nova pasta','Dê um nome para a pasta.',true,'Criar').then(v=>{v=(v||'').trim();if(v&&!meta.folders.includes(v)){meta.folders.push(v);saveMeta();folder='f:'+v;renderFolders();renderList()}});return}
   folder=f;renderFolders();renderList()};
 $('q').oninput=e=>{q=e.target.value;renderList()};
-$('list').onclick=e=>{const b=e.target.closest('.it');if(b)openNote(b.dataset.id)};
+$('list').onclick=$('grid').onclick=e=>{const b=e.target.closest('.it,.card');if(b)openNote(b.dataset.id)};
+$('homeBtn').onclick=()=>{if(cur)closeNote()};
 
 /* ---------- notas ---------- */
 function makeNote(pages){
@@ -652,14 +708,14 @@ function openNote(id,keepScroll){
 }
 function touch(){if(!cur)return;$('meta').textContent='Editada '+fmt(Date.now());persist(cur);renderListSoon()}
 let rl;const renderListSoon=()=>{clearTimeout(rl);rl=setTimeout(renderList,300)};
-$('ttl').oninput=()=>{lastInput=Date.now();cur.title=$('ttl').value;touch()};
+$('ttl').oninput=()=>{lastInput=Date.now();cur.title=$('ttl').value;cur.ttAuto=false;touch()};
 $('ed').oninput=()=>{lastInput=Date.now();cur.html=$('ed').innerHTML;cur.txt=$('ed').innerText.replace(/\s+/g,' ').trim();touch()};
 $('noteFolder').onchange=e=>{cur.folder=e.target.value;touch();renderList()};
-$('back').onclick=()=>{setFocus(false);$('app').classList.remove('editing');renderList()};
+$('back').onclick=()=>closeNote();
 function dropSources(n){Object.values(n.srcs||{}).forEach(s=>{idbDel(s.k);delete memSrc[s.k];delete pdfDocs[s.k];delete pdfWDocs[s.k]})}
 $('delBtn').onclick=async()=>{
   const n=cur;
-  if(n.trashed){if(await ask('Excluir para sempre?','Esta nota não poderá ser recuperada.',false,'Excluir',true)){delete notes[n.id];dropSources(n);saveLocal();if(col)col.doc(n.id).delete().catch(()=>{});closeNote()}return}
+  if(n.trashed){if(await ask('Excluir para sempre?','Esta nota não poderá ser recuperada.',false,'Excluir',true)){delete notes[n.id];dropSources(n);dropThumb(n.id);saveLocal();if(col)col.doc(n.id).delete().catch(()=>{});closeNote()}return}
   n.trashed=true;persist(n);closeNote();
   toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
 };
@@ -1086,7 +1142,7 @@ const INKT=['ball','fount','pencil','marker','hl'];
 function sizeTitle(){
   if(!cur){tinkEl.hidden=true;return}
   const has=hasTT(cur),show=mode==='ink'||has;tinkEl.hidden=!show;
-  $('ttl').hidden=mode==='ink'&&!cur.title;
+  $('ttl').hidden=mode==='ink'&&!cur.title;$('ttl').classList.toggle('sub',has);$('ttl').placeholder=has?'Título em letra de forma':'Título';
   $('tph').hidden=has||mode!=='ink';$('tClr').hidden=!has;
   if(!show)return;const W=tinkEl.clientWidth;if(!W)return;
   const d=Math.min(window.devicePixelRatio||1,2),h=Math.round(W*TTH/1000);
@@ -1119,13 +1175,41 @@ tinkEl.addEventListener('pointermove',e=>{if(!tdraw||e.pointerId!==tdraw.id)retu
 function tEndDraw(e,cancel){if(!tdraw||e.pointerId!==tdraw.id)return;const d=tdraw;tdraw=null;
   if(d.er){if(cancel){undoErase(d.removed);drawTitle()}else if(d.removed.length){undoS.push({del:d.removed});redoS=[];touch()}}
   else if(!cancel){cur.tt.ink.push(d.s);undoS.push({add:d.s,pg:cur.tt});redoS=[];touch()}
-  sizeTitle()}
+  sizeTitle();hwSoon()}
 tinkEl.addEventListener('pointerup',e=>tEndDraw(e,false));
 tinkEl.addEventListener('pointercancel',e=>tEndDraw(e,e.pointerType==='touch'));
 tinkEl.addEventListener('contextmenu',e=>e.preventDefault());
 $('tClr').onclick=()=>{if(!hasTT(cur))return;const pg=cur.tt,rm=pg.ink.map((s,i)=>({pg,s,i})).reverse();pg.ink.length=0;
-  const a={del:rm},n=cur;undoS.push(a);redoS=[];touch();sizeTitle();
-  toast('Título escrito apagado','Desfazer',()=>{const i=undoS.indexOf(a);if(i<0||cur!==n)return;undoS.splice(i,1);undoErase(rm);touch();sizeTitle()})};
+  const a={del:rm},n=cur;undoS.push(a);redoS=[];touch();sizeTitle();hwSoon();
+  toast('Título escrito apagado','Desfazer',()=>{const i=undoS.indexOf(a);if(i<0||cur!==n)return;undoS.splice(i,1);undoErase(rm);touch();sizeTitle();hwSoon()})};
+
+/* ---------- título à mão → letra de forma ----------
+   Pouco depois de você parar de escrever, o título escrito é lido e vira texto no campo logo abaixo, que dá para corrigir.
+   Se você digitar ou corrigir o título, ele não é mais trocado sozinho (até ser apagado).
+   1) reconhecimento do próprio navegador, sem internet, quando existe (hoje o Chrome só tem isso no ChromeOS);
+   2) HW_ONLINE: serviço de escrita do Google, precisa de internet e envia só os traços do título. Desligado por enquanto. */
+const HW_ONLINE=false;
+let hwT=0,hwSeq=0,hwRec=null,hwNone=false;
+function hwSoon(){clearTimeout(hwT);const n=cur;if(!n)return;
+  if(!hasTT(n)){if(n.ttAuto){n.title='';n.ttAuto=false;$('ttl').value='';persist(n);sizeTitle();renderListSoon()}return}
+  if(n.title&&!n.ttAuto)return;hwT=setTimeout(()=>hwRun(n),1200)}
+async function hwRun(n){const seq=++hwSeq,ink=n.tt.ink.filter(s=>s.t!=='hl').map(s=>s.p);if(!ink.length)return;let txt=null;
+  try{txt=await hwLocal(ink)}catch(e){txt=null}
+  if(txt==null&&HW_ONLINE&&navigator.onLine!==false){try{txt=await hwGoogle(ink)}catch(e){txt=null}}
+  if(seq!==hwSeq||txt==null||!notes[n.id]||(n.title&&!n.ttAuto))return;
+  txt=String(txt).replace(/\s+/g,' ').trim().slice(0,200);if(!txt||txt===n.title)return;
+  n.title=txt;n.ttAuto=true;persist(n);if(cur===n){$('ttl').value=txt;sizeTitle()}renderListSoon()}
+async function hwLocal(ink){const nv=navigator;if(hwNone||!nv.createHandwritingRecognizer)return null;
+  if(!hwRec){const c={languages:['pt']};
+    try{if(nv.queryHandwritingRecognizer&&!(await nv.queryHandwritingRecognizer(c))){hwNone=true;return null}hwRec=await nv.createHandwritingRecognizer(c)}catch(e){hwNone=true;return null}}
+  const d=hwRec.startDrawing({recognitionType:'text',inputType:'stylus'});let t=0;
+  ink.forEach(p=>{const st=new HandwritingStroke();for(let j=0;j<p.length;j+=3)st.addPoint({x:p[j],y:p[j+1],t:t+=8});t+=200;d.addStroke(st)});
+  try{const r=await d.getPrediction();return r&&r[0]?r[0].text:null}finally{try{d.clear()}catch(e){}}}
+async function hwGoogle(ink){let t=0;const tr=ink.map(p=>{const X=[],Y=[],T=[];for(let j=0;j<p.length;j+=3){X.push(Math.round(p[j]));Y.push(Math.round(p[j+1]));T.push(t+=8)}t+=200;return[X,Y,T]});
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch('https://inputtools.google.com/request?ime=handwriting&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+      body:JSON.stringify({options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:1000,writing_area_height:TTH},ink:tr,language:'pt'}]})});
+    const j=await r.json();return j&&j[0]==='SUCCESS'&&j[1]&&j[1][0]&&j[1][0][1]&&j[1][0][1][0]||null}finally{clearTimeout(to)}}
 
 /* ---------- laço: contorna traços para mover ou apagar ----------
    Um traço entra na seleção quando pelo menos metade dos pontos dele fica dentro do contorno. */
@@ -1336,11 +1420,11 @@ function eraseAt(e){
 }
 $('iUndo').onclick=()=>{const a=undoS.pop();if(!a)return;
   if(a.add){const i=a.pg.ink.lastIndexOf(a.add);if(i>-1)a.pg.ink.splice(i,1)}else if(a.move)shiftStrokes(a.move,-a.dx,-a.dy);else undoErase(a.del);
-  setLasso(null);redoS.push(a);touch();redraw();sizeTitle()};
+  setLasso(null);redoS.push(a);touch();redraw();sizeTitle();if(a.pg===cur.tt||(a.del&&a.del.some(d=>d.pg===cur.tt)))hwSoon()};
 $('iRedo').onclick=()=>{const a=redoS.pop();if(!a)return;
   setLasso(null);
   if(a.add)a.pg.ink.push(a.add);else if(a.move)shiftStrokes(a.move,a.dx,a.dy);else a.del.forEach(d=>{const i=d.pg.ink.indexOf(d.s);if(i>-1)d.pg.ink.splice(i,1)});
-  undoS.push(a);touch();redraw();sizeTitle()};
+  undoS.push(a);touch();redraw();sizeTitle();if(a.pg===cur.tt||(a.del&&a.del.some(d=>d.pg===cur.tt)))hwSoon()};
 
 /* ---------- configurar página ---------- */
 let psTmp=null;
@@ -1533,7 +1617,7 @@ $('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeho
 /* ---------- início ---------- */
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const HOWTO='Role a página com dois dedos e use a pinça para o zoom. Um dedo apaga'+(IOS?'.':', e o botão lateral da S Pen também.');
-$('blankHint').textContent='Escreva com '+PEN+' direto na folha. '+HOWTO;
+$('blankHint').textContent='Toque num card para abrir a nota, ou em Criar para começar uma nova.';
 // Safari: bloqueia o zoom da página inteira (o zoom é o do app)
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 // pede ao navegador para não apagar os dados do app (o Safari apaga sites parados há 7 dias, menos os da Tela de Início)
@@ -1548,7 +1632,6 @@ if(!Object.keys(notes).length){
   n.txt='Como usar no '+(IOS?'iPad':'Galaxy Tab')+' Abrir o app Escrever na folha abaixo com '+PEN;notes[n.id]=n;saveLocal();
 }
 renderFolders();renderList();renderBar();placeBar();bakDue();
-if(matchMedia('(min-width:761px)').matches){const v=visible();if(v[0])openNote(v[0].id)}
 connect();
 })();
 }
