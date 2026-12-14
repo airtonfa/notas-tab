@@ -90,6 +90,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <symbol id="i-ol" viewBox="0 -960 960 960"><path d="M120-80v-60h100v-30h-60v-60h60v-30H120v-60h120q17 0 28.5 11.5T280-280v40q0 17-11.5 28.5T240-200q17 0 28.5 11.5T280-160v40q0 17-11.5 28.5T240-80H120Zm0-280v-110q0-17 11.5-28.5T160-510h60v-30H120v-60h120q17 0 28.5 11.5T280-560v70q0 17-11.5 28.5T240-450h-60v30h100v60H120Zm60-280v-180h-60v-60h120v240h-60Zm189 431v-60h471v60H369Zm0-243v-60h471v60H369Zm0-243v-60h471v60H369Z"/></symbol>
 <symbol id="i-quote" viewBox="0 -960 960 960"><path d="m248-240 94-162q-5 1-11 1.5t-11 .5q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 21-5.5 41T458-480L320-240h-72Zm360 0 94-162q-5 1-11 1.5t-11 .5q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 21-5.5 41T818-480L680-240h-72ZM376.5-503.5Q400-527 400-560t-23.5-56.5Q353-640 320-640t-56.5 23.5Q240-593 240-560t23.5 56.5Q287-480 320-480t56.5-23.5Zm360 0Q760-527 760-560t-23.5-56.5Q713-640 680-640t-56.5 23.5Q600-593 600-560t23.5 56.5Q647-480 680-480t56.5-23.5ZM680-560Zm-360 0Z"/></symbol>
 <symbol id="i-float" viewBox="0 -960 960 960"><path d="M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Zm306-223h335v-257H446v257Zm60-60v-137h215v137H506Z"/></symbol>
+<symbol id="i-lasso" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3C6.5 3 2 5.9 2 9.5c0 2.6 2.3 4.8 5.7 5.9-.2.4-.3.9-.3 1.4 0 1.5 1 2.7 2.4 3.1l.5-1.5c-.7-.2-1.3-.9-1.3-1.6 0-.3.1-.6.2-.9.9.1 1.8.2 2.8.2 5.5 0 10-2.9 10-6.5S17.5 3 12 3Zm0 1.6c4.8 0 8.4 2.4 8.4 4.9s-3.6 4.9-8.4 4.9c-1 0-1.9-.1-2.8-.3-.6-.7-1.5-1.1-2.5-1.1h-.2C4.8 12.1 3.6 10.9 3.6 9.5c0-2.5 3.6-4.9 8.4-4.9Z"/></symbol>
 <symbol id="i-select" viewBox="0 -960 960 960"><path d="m300-347 109-153h218L300-757v410ZM560-84 412-401 240-160v-720l560 440H505l145 314-90 42ZM409-500Z"/></symbol>
 </svg>
 
@@ -100,7 +101,9 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .sh{padding:16px 14px 8px;display:flex;align-items:center;gap:6px}
 .sh h1{font:600 26px/1.05 Newsreader,Georgia,serif;margin:0 auto 0 4px}
 .sync{font-size:13px;color:var(--mut);padding:0 18px 6px;display:flex;align-items:center;gap:6px}
-.sync i{width:8px;height:8px;border-radius:50%;background:#9aa0a6;display:inline-block}.sync.on i{background:#2fa36b}
+.sync i{width:8px;height:8px;border-radius:50%;background:#9aa0a6;display:inline-block}.sync.on i{background:#2fa36b}.sync.err{color:#c8333a}.sync.err i{background:#c8333a}
+#bakBtn.due::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c8333a;margin-left:6px;vertical-align:middle}
+.bakinfo{font-size:14px;color:var(--mut);margin:-6px 0 12px}
 .srch{margin:4px 14px 8px;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 10px}
 .srch input{border:0;background:none;flex:1;height:44px;font-size:16px;outline:0}
 .fold{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}
@@ -208,7 +211,8 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .tile .objs img{position:absolute;display:block;-webkit-user-drag:none}
 #selbox{position:absolute;border:2px solid var(--acc);pointer-events:none;z-index:4;box-shadow:0 0 0 1px #fff8}
 #selbox .rz{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px #0005}
-#selbox .selbtn{position:absolute;right:-2px;top:-50px;pointer-events:auto;background:var(--card);color:#c8333a;border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:grid;place-items:center}
+#lbox{position:absolute;border:2px dashed var(--acc);border-radius:6px;pointer-events:none;z-index:4;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+#lbox .selbtn,#selbox .selbtn{position:absolute;right:-2px;top:-50px;pointer-events:auto;background:var(--card);color:#c8333a;border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:grid;place-items:center}
 .pgbar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mut);padding:0 2px;pointer-events:auto}
 .pgbar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgbar button{min-height:36px;min-width:36px;display:grid;place-items:center}
@@ -309,7 +313,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
             <div class="nopg" id="nopg" hidden>Esta nota ainda não tem folhas.
               <button data-pop="popIns" id="nopgBtn"><svg class="i"><use href="#i-insert"/></svg>Adicionar folha, PDF ou imagem</button></div>
             <div class="sheetw" id="sheetw">
-              <div class="sheet" id="sheet"><canvas id="live"></canvas><div id="selbox" hidden><span class="rz"></span><button class="selbtn" id="selDel" title="Remover imagem" aria-label="Remover imagem"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+              <div class="sheet" id="sheet"><canvas id="live"></canvas><div id="selbox" hidden><span class="rz"></span><button class="selbtn" id="selDel" title="Remover imagem" aria-label="Remover imagem"><svg class="i"><use href="#i-trash"/></svg></button></div><div id="lbox" hidden><button class="selbtn" id="lDel" title="Apagar a escrita selecionada" aria-label="Apagar a escrita selecionada"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
             </div>
           </div>
         </div>
@@ -407,8 +411,8 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
   <label class="chk"><input type="checkbox" id="psDef">Usar nas próximas notas</label>
   <div class="row"><button id="psNo">Cancelar</button><button id="psOk" class="pri">Aplicar</button></div>
 </div></div>
-<div class="dlg" id="bak" hidden><div class="box"><h3>Backup das notas</h3><p>Guarde uma cópia de todas as notas ou traga notas de outro aparelho ou da outra versão do app. Os arquivos PDF e as imagens não entram no backup.</p>
-<div style="display:grid;gap:8px"><button class="pri" id="bExp" style="background:var(--ink);color:var(--bg);font-weight:600">Baixar arquivo de backup</button><button id="bCopy" style="border:1px solid var(--line)">Copiar backup</button><label style="border:1px solid var(--line);border-radius:10px;min-height:44px;display:grid;place-items:center;cursor:pointer">Importar arquivo…<input type="file" id="bImp" accept=".json,application/json" hidden></label><button id="bPaste" style="border:1px solid var(--line)">Colar backup copiado</button><textarea id="bTxt" hidden style="min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font-size:14px"></textarea></div>
+<div class="dlg" id="bak" hidden><div class="box"><h3>Backup das notas</h3><p>Guarde uma cópia de todas as notas, com os PDFs e as imagens, ou traga notas de outro aparelho. Guarde o arquivo fora do tablet (Drive, e-mail ou computador).</p><p class="bakinfo" id="bInfo"></p>
+<div style="display:grid;gap:8px"><button class="pri" id="bExp" style="background:var(--ink);color:var(--bg);font-weight:600">Salvar backup completo</button><button id="bCopy" style="border:1px solid var(--line)">Copiar backup (só textos e traços)</button><label style="border:1px solid var(--line);border-radius:10px;min-height:44px;display:grid;place-items:center;cursor:pointer">Importar arquivo de backup…<input type="file" id="bImp" hidden></label><button id="bPaste" style="border:1px solid var(--line)">Colar backup copiado</button><textarea id="bTxt" hidden style="min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font-size:14px"></textarea></div>
 <div class="row" style="margin-top:12px"><button id="bClose">Fechar</button></div></div></div>
 <div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tAct" hidden></button></div>
 
@@ -432,7 +436,7 @@ let sizes={ball:2.5,fount:4,pencil:2.5,marker:7,hl:8,er:14};
 let dock='top', fpos={x:.5,y:.04}, defSetup={fmt:'a4',orient:'p',w:210,h:297}, mMode='fit', mScope='doc';
 const COLORS=['#1d2024','#2448d8','#d62e3a','#178a52','#8a3ffc','#ff8a00','#8a5a2b','#6b7280'];
 const HLCOLORS=['#ffe24a','#7ef0a0','#ff9ad5','#7fd3ff','#ffb35c'];
-const TOOLS=[['ball','Caneta esferográfica','i-ball'],['fount','Tinteiro','i-fount'],['pencil','Lápis','i-pencil'],['marker','Pincel','i-brush'],['hl','Marca-texto','i-hl'],['er','Borracha','i-erase'],['sel','Mover e redimensionar imagens','i-select']];
+const TOOLS=[['ball','Caneta esferográfica','i-ball'],['fount','Tinteiro','i-fount'],['pencil','Lápis','i-pencil'],['marker','Pincel','i-brush'],['hl','Marca-texto','i-hl'],['er','Borracha','i-erase'],['lasso','Laço: contorne a escrita para mover ou apagar','i-lasso'],['sel','Mover e redimensionar imagens','i-select']];
 const TPREF='notas-tab-tools';
 try{const t=JSON.parse(localStorage.getItem(TPREF)||'null');if(t){tool=t.tool||tool;color=t.color||color;sizes=Object.assign(sizes,t.sizes||{});if(['erase','draw','off'].includes(t.finger))finger=t.finger;
   if(['top','bottom','left','right','float'].includes(t.dock))dock=t.dock;if(t.fpos)fpos=t.fpos;if(t.setup&&t.setup.fmt)defSetup=t.setup;if(['fit','expand'].includes(t.mMode))mMode=t.mMode;if(['doc','page'].includes(t.mScope))mScope=t.mScope}}catch(e){}
@@ -440,31 +444,62 @@ const saveTools=()=>{try{localStorage.setItem(TPREF,JSON.stringify({tool,color,s
 
 /* ---------- armazenamento: local + nuvem ---------- */
 const LS='notas-tab-v1';
-let idb=null;
+// Cada nota fica numa chave própria ('n:'+id) e só as notas que mudaram são gravadas (antes o app regravava todas a cada traço).
+// Ao sair do app (trocar de app, desligar a tela) o que estiver pendente é gravado na hora.
+// Se a gravação falhar (tablet sem espaço), o app avisa e tenta de novo.
+let idb=null,saveFail=false,warnedSave=false,retryT=null;
+const saved=new Map();let savedMeta='';  // o que já está gravado: id da nota -> updated
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('notas-tab',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 function idbGet(k){return new Promise(res=>{try{const r=idb.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
-function idbPut(k,v){return new Promise(res=>{try{const tx=idb.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
+function idbPut(k,v){return new Promise(res=>{try{const tx=idb.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 function idbDel(k){try{idb.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
+function idbNotes(){return new Promise(res=>{try{const r=idb.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('n:','n:\uffff'));r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])}catch(e){res([])}})}
 async function loadLocal(){
-  idb=await idbOpen();let d=idb?await idbGet('all'):null;
-  if(!d){try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
-  if(d){notes=d.notes||{};meta=d.meta||meta}
+  idb=await idbOpen();let old=null;
+  if(idb){
+    const list=await idbNotes(),m=await idbGet('meta');old=await idbGet('all');
+    list.forEach(n=>{if(n&&n.id){notes[n.id]=n;saved.set(n.id,n.updated)}});
+    if(m&&m.folders){meta=m;savedMeta=JSON.stringify(m)}
+    // formato antigo (todas as notas numa chave só): junta, grava nota por nota e só então apaga a cópia antiga
+    if(old){Object.values(old.notes||{}).forEach(n=>{if(n&&n.id&&(!notes[n.id]||(n.updated||0)>(notes[n.id].updated||0)))notes[n.id]=n});if(!(m&&m.folders)&&old.meta)meta=old.meta}
+  }else{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){notes=d.notes||{};meta=d.meta||meta}}catch(e){}}
   Object.values(notes).forEach(mig);
+  if(old&&await flushNow())idbDel('all');
 }
-let slT;function saveLocal(){clearTimeout(slT);slT=setTimeout(()=>{
-  const data={notes,meta};
-  if(idb){try{idb.transaction('kv','readwrite').objectStore('kv').put(data,'all')}catch(e){}}
-  else{try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){toast('Sem espaço para salvar neste aparelho')}}
-},250)}
+function saveErr(){
+  saveFail=true;setSync(false);
+  clearTimeout(retryT);retryT=setTimeout(()=>flushNow(),5000);
+  if(!warnedSave){warnedSave=true;ask('Não consegui salvar','O tablet pode estar sem espaço. As últimas mudanças ainda não foram gravadas e o app vai continuar tentando. Libere espaço e faça um backup.',false,'Entendi')}
+}
+function saveOk(){if(!saveFail)return;saveFail=false;warnedSave=false;clearTimeout(retryT);setSync(!!col);toast('Notas salvas de novo')}
+// grava agora o que mudou; devolve true quando tudo está gravado
+function flushNow(){
+  clearTimeout(slT);slT=null;
+  if(!idb){try{localStorage.setItem(LS,JSON.stringify({notes,meta}));saveOk();return Promise.resolve(true)}catch(e){saveErr();return Promise.resolve(false)}}
+  const put=Object.values(notes).filter(n=>saved.get(n.id)!==n.updated),del=[...saved.keys()].filter(id=>!notes[id]);
+  const mj=JSON.stringify(meta),mCh=mj!==savedMeta;
+  if(!put.length&&!del.length&&!mCh)return Promise.resolve(true);
+  const stamp=put.map(n=>[n.id,n.updated]);
+  return new Promise(res=>{try{
+    const tx=idb.transaction('kv','readwrite'),st=tx.objectStore('kv');
+    put.forEach(n=>st.put(n,'n:'+n.id));del.forEach(id=>st.delete('n:'+id));if(mCh)st.put(meta,'meta');
+    tx.oncomplete=()=>{stamp.forEach(([id,u])=>saved.set(id,u));del.forEach(id=>saved.delete(id));if(mCh)savedMeta=mj;saveOk();res(true)};
+    tx.onabort=()=>{saveErr();res(false)};
+  }catch(e){saveErr();res(false)}})
+}
+let slT=null;function saveLocal(){clearTimeout(slT);slT=setTimeout(flushNow,250)}
+// app indo para segundo plano ou sendo fechado: grava já
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
+addEventListener('pagehide',()=>flushNow());
 const timers={};
 function persist(n){
-  n.updated=Date.now();saveLocal();
+  n.updated=Math.max(Date.now(),(n.updated||0)+1);saveLocal();
   clearTimeout(timers[n.id]);
   timers[n.id]=setTimeout(()=>{if(col)col.doc(n.id).set(clean(n)).catch(()=>setSync(false))},700);
 }
 function clean(n){return JSON.parse(JSON.stringify(n))}
 function saveMeta(){saveLocal();if(col)col.doc('_meta').set({folders:meta.folders}).catch(()=>{})}
-function setSync(on){const s=$('sync');s.classList.toggle('on',on);s.querySelector('span').textContent=on?'Sincronizado na sua conta Claude':'Salvo neste aparelho'}
+function setSync(on){const s=$('sync');s.classList.toggle('on',on&&!saveFail);s.classList.toggle('err',saveFail);s.querySelector('span').textContent=saveFail?'Não foi possível salvar (falta espaço?)':on?'Sincronizado na sua conta Claude':'Salvo neste aparelho'}
 
 async function connect(){
   try{
@@ -591,7 +626,7 @@ function openNote(id,keepScroll){
   $('noteFolder').value=cur.folder||'';
   $('delBtn').title=cur.trashed?'Excluir para sempre':'Mover para a lixeira';
   $('meta').textContent=(cur.trashed?'Na lixeira · ':'')+'Editada '+fmt(cur.updated);
-  undoS=[];redoS=[];layoutKey='';selObj=null;
+  stopFling();undoS=[];redoS=[];layoutKey='';selObj=null;lsel=null;
   if(!keepScroll){$('scroll').scrollTop=0;setMode(cur.pages.length&&!cur.html?'ink':'text')}
   else edVis();
   sizeSheet();renderList();renderBar();
@@ -609,7 +644,7 @@ $('delBtn').onclick=async()=>{
   n.trashed=true;persist(n);closeNote();
   toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
 };
-function closeNote(){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
+function closeNote(){stopFling();lsel=null;tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
 $('copyBtn').onclick=async()=>{const t=(cur.title?cur.title+'\n\n':'')+$('ed').innerText;try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}};
 
 /* ---------- ferramentas de texto ---------- */
@@ -637,7 +672,7 @@ function setMode(m){mode=m;$('mText').classList.toggle('on',m==='text');$('mInk'
 $('mText').onclick=()=>{setMode('text');$('ed').focus()};$('mInk').onclick=()=>setMode('ink');
 function renderBar(){
   $('tlist').innerHTML=TOOLS.map(([k,l,ic])=>`<button class="${k===tool?'on':''}" data-t="${k}" title="${l}" aria-label="${l}"><svg class="i"><use href="#${ic}"/></svg></button>`).join('');
-  $('colBtn').hidden=tool==='er'||tool==='sel';$('colSw').style.background=color;
+  $('colBtn').hidden=tool==='er'||tool==='sel'||tool==='lasso';$('colSw').style.background=color;
   const cs=tool==='hl'?HLCOLORS:COLORS;
   $('colors').innerHTML=cs.map(c=>`<button class="sq ${c===color?'on':''}" data-col="${c}" aria-label="Cor ${c}"><span class="sw" style="background:${c}"></span></button>`).join('');
   if(/^#[0-9a-f]{6}$/i.test(color))$('cpick').value=color;
@@ -656,9 +691,9 @@ function drawPreview(){
    :`<path d="M6 26 C14 10, 24 32, 34 14" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" opacity="${tool==='hl'?.45:tool==='pencil'?.8:1}"/>`;
 }
 $('tlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  const t=b.dataset.t;if(t===tool&&t!=='er'&&t!=='sel'){openPop('popCol',$('colBtn').hidden?b:$('colBtn'));return}
+  const t=b.dataset.t;if(t===tool&&t!=='er'&&t!=='sel'&&t!=='lasso'){openPop('popCol',$('colBtn').hidden?b:$('colBtn'));return}
   tool=t;if(tool==='hl'&&!HLCOLORS.includes(color))color=HLCOLORS[0];if(tool!=='hl'&&HLCOLORS.includes(color))color=COLORS[0];
-  if(tool!=='sel')selectObj(null);saveTools();renderBar()};
+  if(tool!=='sel')selectObj(null);if(tool!=='lasso')setLasso(null);else toast('Contorne a escrita com '+PEN+'. Depois arraste a seleção para mover ou toque na lixeira para apagar.');saveTools();renderBar()};
 $('colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.col;saveTools();renderBar()};
 $('fingerBtn').onclick=()=>{finger={erase:'draw',draw:'off',off:'erase'}[finger];saveTools();renderBar();toast($('fingerBtn').title.replace(' (toque para mudar)',''))};
 $('size').oninput=e=>{sizes[tool]=+e.target.value;$('sizeOut').textContent=sizes[tool];saveTools();drawPreview()};
@@ -752,7 +787,7 @@ function sizeSheet(){
       let ml=el.querySelector('.ml');if(pmg(pg)){if(!ml){ml=document.createElement('div');ml.className='ml';el.insertBefore(ml,t.ol)}ml.style.left=(PAGE*f*sc)+'px'}else if(ml)ml.remove();
       t.bar.style.top=(y+hp)+'px';y+=hp+GAPPX;
       cancelRender(t);t.gen=(t.gen||0)+1;t.done=false;t.fail=false;if(t.on){drawTile(t);renderObjs(t)}});
-    sheet.style.height=y+'px';live.width=live.height=0;placeMargin();placeSel();schedule();
+    sheet.style.height=y+'px';live.width=live.height=0;placeMargin();placeSel();placeLasso();schedule();
     if(drawing&&dtile){const nt=tileOf(dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
     return;
   }
@@ -774,7 +809,7 @@ function sizeSheet(){
     sheet.appendChild(b);
     const t={pg,i,top:y,h,hp,f,tw,left,el,cnt,ol,bar:b,on:false,paper};y+=hp+GAPPX;return t});
   sheet.style.height=y+'px';
-  live.width=live.height=0;placeMargin();placeSel();
+  live.width=live.height=0;placeMargin();placeSel();placeLasso();
   if(drawing&&dtile){const nt=tiles.find(t=>t.pg===dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
 }
 function showTile(t){
@@ -812,7 +847,10 @@ const inClaude=!!(window.claude&&claude.use);
 function getPdfLib(){return pdfLibP||(pdfLibP=(async()=>{if(inClaude)await loadScript(PDFJS+'pdf.worker.min.js');await loadScript(PDFJS+'pdf.min.js');
   window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return window.pdfjsLib})().catch(e=>{pdfLibP=null;throw e}))}
 async function srcBytes(s){if(!s)return null;return memSrc[s.k]||(idb?await idbGet(s.k):null)}
-async function storeSrc(s,bytes){memSrc[s.k]=bytes;if(idb&&await idbPut(s.k,bytes))delete memSrc[s.k]}
+// guarda o arquivo no tablet; se não couber, avisa (antes ele ficava só na memória e sumia ao fechar o app, sem aviso)
+async function storeSrc(s,bytes){memSrc[s.k]=bytes;if(!idb)return true;
+  if(await idbPut(s.k,bytes)){delete memSrc[s.k];return true}
+  ask('Arquivo não guardado','Não coube no tablet: '+(s.name||'arquivo')+'. Ele aparece agora, mas some quando o app for fechado. Libere espaço e adicione o arquivo de novo.',false,'Entendi');return false}
 function pdfDoc(s){return pdfDocs[s.k]||(pdfDocs[s.k]=(async()=>{
   const bytes=await srcBytes(s);if(!bytes)throw new Error('missing');
   const lib=await getPdfLib();return lib.getDocument({data:new Uint8Array(bytes).slice()}).promise})().catch(e=>{delete pdfDocs[s.k];throw e}))}
@@ -1021,6 +1059,42 @@ function drawStroke(c,s,oy=0,kf=1){
   c.restore();
 }
 
+/* ---------- laço: contorna traços para mover ou apagar ----------
+   Um traço entra na seleção quando pelo menos metade dos pontos dele fica dentro do contorno. */
+let lsel=null; // {pg, ss:[traços], b:[x0,y0,x1,y1] em unidades do conteúdo}
+function lassoBounds(ss){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,m=2;
+  ss.forEach(s=>{const p=s.p;m=Math.max(m,(s.t==='hl'?s.w*1.1:s.w*.8)||2);for(let j=0;j<p.length;j+=3){if(p[j]<x0)x0=p[j];if(p[j]>x1)x1=p[j];if(p[j+1]<y0)y0=p[j+1];if(p[j+1]>y1)y1=p[j+1]}});
+  return [x0-m-8,y0-m-8,x1+m+8,y1+m+8]}
+function placeLasso(){const b=$('lbox');const t=lsel&&tool==='lasso'&&tileOf(lsel.pg);if(!t||!cur||!cur.pages.includes(lsel.pg)){b.hidden=true;return}
+  const [x0,y0,x1,y1]=lsel.b,k=scale*t.f;b.hidden=false;b.style.left=(t.left+x0*k)+'px';b.style.top=(t.top+y0*k)+'px';b.style.width=((x1-x0)*k)+'px';b.style.height=((y1-y0)*k)+'px'}
+function setLasso(v){lsel=v;placeLasso()}
+const inLsel=(t,x,y)=>!!(lsel&&lsel.pg===t.pg&&x>=lsel.b[0]&&x<=lsel.b[2]&&y>=lsel.b[1]&&y<=lsel.b[3]);
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const xi=P[i],yi=P[i+1],xj=P[j],yj=P[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function lassoPick(pg,P){if(P.length<6)return [];
+  return pg.ink.filter(s=>{const p=s.p;let n=0,inn=0;for(let j=0;j<p.length;j+=3){n++;if(inPoly(p[j],p[j+1],P))inn++}return n&&inn*2>=n})}
+function drawLassoPath(){const d=drawing,t=dtile,k=dpr*scale*t.f,P=d.p;lx.clearRect(0,0,live.width,live.height);if(P.length<4)return;
+  lx.save();lx.setLineDash([6*dpr,5*dpr]);lx.lineWidth=1.6*dpr;lx.strokeStyle='#2448d8';lx.beginPath();lx.moveTo(P[0]*k,P[1]*k);
+  for(let i=2;i<P.length;i+=2)lx.lineTo(P[i]*k,P[i+1]*k);lx.stroke();lx.restore()}
+function shiftStrokes(ss,dx,dy){ss.forEach(s=>{const p=s.p;for(let j=0;j<p.length;j+=3){p[j]=Math.round((p[j]+dx)*10)/10;p[j+1]=Math.round((p[j+1]+dy)*10)/10}bbs.delete(s)})}
+// começa a mover: tira os traços da página (desenhados por cima, na camada ao vivo) até soltar
+function startLMove(t,x,y,touch){const ink=t.pg.ink,rm=lsel.ss.map(s=>ink.indexOf(s)).filter(i=>i>-1).sort((a,b)=>a-b).map(i=>({i,s:ink[i]}));
+  for(let j=rm.length-1;j>=0;j--)ink.splice(rm[j].i,1);
+  dtile=t;drawing={lmove:true,rm,x0:x,y0:y,dx:0,dy:0,b0:lsel.b.slice(),touch};drawTile(t);placeLive(t);drawLMove()}
+function drawLMove(){const d=drawing,t=dtile,k=dpr*scale*t.f;lx.clearRect(0,0,live.width,live.height);lx.save();lx.translate(d.dx*k,d.dy*k);d.rm.forEach(r=>drawStroke(lx,r.s,0,t.f));lx.restore();
+  lsel.b=[d.b0[0]+d.dx,d.b0[1]+d.dy,d.b0[2]+d.dx,d.b0[3]+d.dy];placeLasso()}
+function endLMove(cancel){const d=drawing,pg=dtile.pg;if(cancel||Math.hypot(d.dx,d.dy)<.5)d.dx=d.dy=0;
+  if(d.dx||d.dy)shiftStrokes(d.rm.map(r=>r.s),d.dx,d.dy);
+  d.rm.forEach(r=>pg.ink.splice(Math.min(r.i,pg.ink.length),0,r.s));
+  lsel.b=[d.b0[0]+d.dx,d.b0[1]+d.dy,d.b0[2]+d.dx,d.b0[3]+d.dy];lx.clearRect(0,0,live.width,live.height);const t=tileOf(pg);if(t)drawTile(t);placeLasso();
+  if(d.dx||d.dy){undoS.push({move:d.rm.map(r=>r.s),dx:d.dx,dy:d.dy});redoS=[];touch()}}
+function endLasso(cancel){const d=drawing,t=tileOf(dtile.pg)||dtile;lx.clearRect(0,0,live.width,live.height);if(cancel)return;
+  const ss=lassoPick(t.pg,d.p);setLasso(ss.length?{pg:t.pg,ss,b:lassoBounds(ss)}:null);
+  if(!ss.length&&d.p.length>12)toast('Nada selecionado. Contorne a escrita com o laço.')}
+$('lDel').onclick=()=>{if(!lsel)return;const pg=lsel.pg,ink=pg.ink;
+  const rm=lsel.ss.map(s=>ink.indexOf(s)).filter(i=>i>-1).sort((a,b)=>b-a).map(i=>({pg,s:ink.splice(i,1)[0],i}));setLasso(null);if(!rm.length)return;
+  const a={del:rm};undoS.push(a);redoS=[];touch();const t=tileOf(pg);if(t)drawTile(t);
+  const n=cur;toast('Escrita apagada','Desfazer',()=>{const i=undoS.indexOf(a);if(i<0||cur!==n)return;undoS.splice(i,1);undoErase(rm);touch();redraw()})};
+
 /* ---------- caneta, dedo e rolagem com dois dedos ---------- */
 let drawing=null,dtile=null,undoS=[],redoS=[],pid=null;
 const press=e=>Math.round((e.pointerType==='pen'||e.pressure>0&&e.pressure!==.5?e.pressure:.5)*100);
@@ -1040,6 +1114,7 @@ const downT=new Set();let tBlock=false,t1At=0;
 function cancelTouchDraw(){if(!(drawing&&drawing.touch))return;
   if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
   if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
+  if(drawing.lmove)endLMove(true);if(drawing.lasso)endLasso(true);
   lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null}
 function abortGesture(){
   const p=pan;pan=null;tBlock=true;cancelTouchDraw();if(!p)return;
@@ -1047,6 +1122,7 @@ function abortGesture(){
   scrollEl.scrollTop=p.top;scrollEl.scrollLeft=p.left;
 }
 scrollEl.addEventListener('pointerdown',e=>{
+  stopFling();
   if(e.pointerType==='pen'){lastPen=Date.now();if(pan||downT.size)abortGesture();return}
   if(e.pointerType!=='touch')return;
   downT.add(e.pointerId);if(downT.size===1){tBlock=false;t1At=Date.now()}
@@ -1057,7 +1133,7 @@ scrollEl.addEventListener('pointerdown',e=>{
     cancelTouchDraw();
     const m=mid(),r=sheet.getBoundingClientRect();
     // dedos que chegam juntos podem dar zoom; um segundo contato atrasado (mão se apoiando) só rola
-    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,canZoom:Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m};
+    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,canZoom:Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m,hist:[]};
   }
 },true);
 scrollEl.addEventListener('pointermove',e=>{
@@ -1067,13 +1143,29 @@ scrollEl.addEventListener('pointermove',e=>{
   if(!pan||touches.size<2)return;
   const m=mid();let r=dist()/pan.d0;
   if(!pan.zooming&&pan.canZoom&&Math.abs(r-1)>.12){pan.zooming=true;pinching=true;sheet.style.willChange='transform';tiles.forEach(cancelRender);pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
-  if(!pan.zooming){scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);return}
+  if(!pan.zooming){scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);
+    const h=pan.hist;h.push({t:performance.now(),x:m.x,y:m.y});if(h.length>10)h.shift();return}
   r=Math.max(ZMIN/pan.z0,Math.min(ZMAX/pan.z0,r));pan.r=r;pan.m=m;
   const tx=(m.x-pan.x)+pan.P.x*(1-r),ty=(m.y-pan.y)+pan.P.y*(1-r);
   sheet.style.transform=`translate(${tx}px,${ty}px) scale(${r})`;
 },true);
+// rolagem com inércia: ao soltar os dois dedos em movimento, a página continua deslizando e vai parando
+let flingRaf=0;
+function stopFling(){if(flingRaf){cancelAnimationFrame(flingRaf);flingRaf=0}}
+function fling(p){
+  const h=p.hist,now=performance.now();if(!h||h.length<2)return;const last=h[h.length-1];if(now-last.t>80)return; // os dedos pararam antes de sair
+  const first=h.find(s=>last.t-s.t<=100)||h[0],dt=last.t-first.t;if(dt<8)return;
+  let vx=(last.x-first.x)/dt,vy=(last.y-first.y)/dt;const sp=Math.hypot(vx,vy);if(sp<.3)return;
+  if(sp>6){vx*=6/sp;vy*=6/sp}
+  let prev=now;stopFling();
+  const step=t=>{const d=Math.min(32,t-prev);prev=t;const top=scrollEl.scrollTop,left=scrollEl.scrollLeft;
+    scrollEl.scrollTop=top-vy*d;scrollEl.scrollLeft=left-vx*d;const k=Math.exp(-d/325);vx*=k;vy*=k;
+    if(Math.hypot(vx,vy)<.02||(scrollEl.scrollTop===top&&scrollEl.scrollLeft===left)){flingRaf=0;return}
+    flingRaf=requestAnimationFrame(step)};
+  flingRaf=requestAnimationFrame(step);
+}
 function endPinch(){
-  const p=pan;pan=null;if(!p||!p.zooming)return;pinching=false;
+  const p=pan;pan=null;if(!p)return;if(!p.zooming){fling(p);return}pinching=false;
   sheet.style.transform='';sheet.style.willChange='';const oldW=sheet.clientWidth;setZoom(p.z0*p.r,true);
   const k=sheet.clientWidth/oldW,nr=sheet.getBoundingClientRect();
   scrollEl.scrollLeft+=nr.left+p.P.x*k-p.m.x;scrollEl.scrollTop+=nr.top+p.P.y*k-p.m.y;
@@ -1104,6 +1196,8 @@ sheet.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 scrollEl.addEventListener('touchmove',e=>{if(mode==='ink')e.preventDefault()},{passive:false});
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointermove',e=>{if(e.pointerType==='pen'){lastPen=Date.now();if(pan)abortGesture()}},{passive:true});
+// a caneta tocando a tela também para a rolagem
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')stopFling()},{capture:true,passive:true});
 scrollEl.addEventListener('scroll',()=>{if(mEdit)placeMargin()},{passive:true});
 
 sheet.addEventListener('pointerdown',e=>{
@@ -1122,7 +1216,12 @@ sheet.addEventListener('pointerdown',e=>{
     if(o&&Math.hypot((x-(o.x+o.w))*scale*t.f,(y-(o.y+o.h))*scale*t.f)<30)rz=true;else{o=hitObj(t,x,y)}
     if(!o){selectObj(null);pid=null;return}
     selectObj({pg:t.pg,o});dtile=t;drawing={sel:true,rz,o,x0:x,y0:y,orig:{...o},touch:!isPen};return}
-  const er=tool==='er'||(e.buttons&32)||((e.buttons&2)&&e.pointerType==='pen')||(!isPen&&finger==='erase');
+  const side=(e.buttons&32)||((e.buttons&2)&&e.pointerType==='pen');
+  if(tool==='lasso'&&!side){const [x,y]=ptOn(e,t);
+    if(inLsel(t,x,y)){startLMove(t,x,y,!isPen);return}           // dentro da seleção: arrasta (caneta ou dedo)
+    setLasso(null);
+    if(isPen||finger==='draw'){dtile=t;drawing={lasso:true,p:[x,y],touch:!isPen};placeLive(t);return}}
+  const er=tool==='er'||side||(!isPen&&finger==='erase');
   if(er){drawing={er:true,removed:[],touch:!isPen};eraseAt(e);return}
   dtile=t;drawing={t:tool,c:color,w:Math.round(sizes[tool]/t.f*100)/100,p:ptOn(e,t),touch:!isPen};placeLive(t);
 });
@@ -1131,6 +1230,8 @@ sheet.addEventListener('pointermove',e=>{
   if(drawing.touch&&touches.size>1)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   if(drawing.er){evs.forEach(v=>eraseAt(v));return}
+  if(drawing.lasso){const P=drawing.p;evs.forEach(v=>{const q=ptOn(v,dtile);if(Math.hypot(q[0]-P[P.length-2],q[1]-P[P.length-1])>2)P.push(q[0],q[1])});drawLassoPath();return}
+  if(drawing.lmove){const [x,y]=ptOn(e,dtile);drawing.dx=x-drawing.x0;drawing.dy=y-drawing.y0;drawLMove();return}
   if(drawing.sel){const [x,y]=ptOn(e,dtile),d=drawing,o=d.o,g=d.orig,tot=pTot(dtile.pg)/dtile.f;
     if(d.rz){const w=Math.max(40,Math.min(tot*1.5,g.w+(x-d.x0)));o.w=Math.round(w);o.h=Math.round(w*g.h/g.w)}
     else{o.x=Math.round(Math.max(-g.w*.8,Math.min(tot-g.w*.2,g.x+x-d.x0)));o.y=Math.round(Math.max(-g.h*.8,Math.min(dtile.h/dtile.f-g.h*.2,g.y+y-d.y0)))}
@@ -1143,6 +1244,8 @@ sheet.addEventListener('pointermove',e=>{
 function endStroke(e){
   if(!drawing||(e&&e.pointerId!==pid))return;
   if(drawing.sel){const o=drawing.o,g=drawing.orig;if(o.x!==g.x||o.y!==g.y||o.w!==g.w)touch()}
+  else if(drawing.lasso)endLasso(false);
+  else if(drawing.lmove)endLMove(false);
   else if(drawing.er){if(drawing.removed.length){undoS.push({del:drawing.removed});redoS=[];touch()}}
   else{const s={t:drawing.t,c:drawing.c,w:drawing.w,p:drawing.p},t=tileOf(dtile.pg)||dtile;t.pg.ink.push(s);undoS.push({add:s,pg:t.pg});redoS=[];
     if(t.on)drawTile(t);lx.clearRect(0,0,live.width,live.height);touch()}
@@ -1154,6 +1257,7 @@ sheet.addEventListener('pointercancel',e=>{
   if(drawing&&e.pointerId===pid&&drawing.touch){
     if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
     if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
+    if(drawing.lmove)endLMove(true);if(drawing.lasso)endLasso(true);
     lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null;return}
   endStroke(e)});
 function eraseAt(e){
@@ -1163,10 +1267,11 @@ function eraseAt(e){
   if(hit)drawTile(t);
 }
 $('iUndo').onclick=()=>{const a=undoS.pop();if(!a)return;
-  if(a.add){const i=a.pg.ink.lastIndexOf(a.add);if(i>-1)a.pg.ink.splice(i,1)}else undoErase(a.del);
-  redoS.push(a);touch();redraw()};
+  if(a.add){const i=a.pg.ink.lastIndexOf(a.add);if(i>-1)a.pg.ink.splice(i,1)}else if(a.move)shiftStrokes(a.move,-a.dx,-a.dy);else undoErase(a.del);
+  setLasso(null);redoS.push(a);touch();redraw()};
 $('iRedo').onclick=()=>{const a=redoS.pop();if(!a)return;
-  if(a.add)a.pg.ink.push(a.add);else a.del.forEach(d=>{const i=d.pg.ink.indexOf(d.s);if(i>-1)d.pg.ink.splice(i,1)});
+  setLasso(null);
+  if(a.add)a.pg.ink.push(a.add);else if(a.move)shiftStrokes(a.move,a.dx,a.dy);else a.del.forEach(d=>{const i=d.pg.ink.indexOf(d.s);if(i>-1)d.pg.ink.splice(i,1)});
   undoS.push(a);touch();redraw()};
 
 /* ---------- configurar página ---------- */
@@ -1257,17 +1362,17 @@ const safeName=s=>(s||'nota').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g
 async function saveFile(name,blob,okMsg){
   if(window.claude&&claude.use){
     const d=await claude.use('downloads');if(!d){toast('Salvar arquivos não está disponível aqui');return}
-    try{await d.save({filename:name,data:blob});toast(okMsg||'Arquivo salvo')}
+    try{await d.save({filename:name,data:blob});toast(okMsg||'Arquivo salvo');return true}
     catch(e){const c=e&&e.code;toast(c==='declined'?'Download cancelado':c==='host_unavailable'?'Abra no navegador para salvar o arquivo':'Não foi possível salvar')}
     return;
   }
   let file=null;try{file=new File([blob],name,{type:blob.type})}catch(e){}
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&
      await ask('Arquivo pronto','Compartilhar (WhatsApp, e-mail, Drive…) ou só baixar no tablet?',false,'Compartilhar',false,'Baixar')){
-    try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==='AbortError')return false}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(okMsg||'Arquivo baixado');
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(okMsg||'Arquivo baixado');return true;
 }
 let exporting=false;
 $('expBtn').onclick=async()=>{
@@ -1297,21 +1402,64 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closePop();if(mEdit)setMEdit(false)}
 });
 
-/* ---------- backup ---------- */
+/* ---------- backup ----------
+   Backup completo (.notas): uma linha de identificação, o tamanho do cabeçalho, o cabeçalho em JSON (notas, pastas e a
+   lista de arquivos) e, em seguida, os bytes de cada PDF e imagem, um atrás do outro. Assim os arquivos voltam junto.
+   Backups antigos em JSON (só textos e traços) continuam sendo aceitos. */
+const BAKMAGIC='NOTAS-BACKUP-2\n',BAKPREF='notas-tab-lastbak';
 const bakJSON=()=>JSON.stringify({app:'notas-tab',v:2,at:Date.now(),notes,meta});
-function importData(txt){
-  try{const d=JSON.parse(txt);if(!d||typeof d.notes!=='object')throw 0;let n=0;
-    Object.values(d.notes).forEach(x=>{if(x&&x.id&&(!notes[x.id]||(x.updated||0)>(notes[x.id].updated||0))){notes[x.id]=mig(x);n++;persist(x)}});
-    (d.meta&&d.meta.folders||[]).forEach(f=>{if(!meta.folders.includes(f))meta.folders.push(f)});saveMeta();
-    renderFolders();renderList();toast(n+' notas importadas');$('bak').hidden=true}
-  catch(e){toast('Esse arquivo não é um backup válido')}
+const lastEdit=()=>Math.max(0,...Object.values(notes).map(n=>n.updated||0));
+function lastBak(){try{return JSON.parse(localStorage.getItem(BAKPREF)||'null')}catch(e){return null}}
+// o botão Backup ganha um ponto vermelho quando há mudanças sem backup há mais de 7 dias
+function bakDue(){const b=lastBak(),le=lastEdit(),real=Object.values(notes).some(n=>!n.trashed&&(n.title!=='Bem-vindo às suas notas'||hasInk(n)||n.pages.length>1));
+  const due=real&&(!b?Date.now()-Math.min(...Object.values(notes).map(n=>n.created||Date.now()))>3*864e5:le>b.edit&&Date.now()-b.at>7*864e5);
+  $('bakBtn').classList.toggle('due',due);$('bakBtn').title=due?'Backup: faça um backup completo':'Backup'}
+async function bakInfo(){
+  const b=lastBak();let t=b?'Último backup completo: '+fmt(b.at)+(lastEdit()>b.edit?' (há mudanças depois dele)':''):'Você ainda não fez um backup completo.';
+  try{const e=navigator.storage&&navigator.storage.estimate&&await navigator.storage.estimate();if(e&&e.usage)t+=' Espaço usado pelo app: '+(e.usage/1048576).toFixed(e.usage<1048576*10?1:0)+' MB.'}catch(x){}
+  $('bInfo').textContent=t}
+async function backupBlob(){
+  await flushNow();
+  const srcs=new Map();Object.values(notes).forEach(n=>Object.values(n.srcs||{}).forEach(s=>{if(s&&s.k)srcs.set(s.k,s)}));
+  const files=[],parts=[];let missing=0;
+  for(const [k,s] of srcs){const b=await srcBytes(s);if(!b){missing++;continue}
+    const blob=new Blob([b]);files.push({k,size:blob.size,type:s.type,name:s.name});parts.push(blob)}
+  const head=new TextEncoder().encode(JSON.stringify({app:'notas-tab',v:3,at:Date.now(),notes,meta,files}));
+  return {blob:new Blob([BAKMAGIC,head.length+'\n',head,...parts],{type:'application/octet-stream'}),missing,nf:files.length};
 }
-$('bakBtn').onclick=()=>{$('bTxt').hidden=true;$('bak').hidden=false};
+function importData(d,nf=0,ff=0){
+  if(!d||typeof d.notes!=='object')throw new Error('bad');let n=0;
+  Object.values(d.notes).forEach(x=>{if(x&&x.id&&(!notes[x.id]||(x.updated||0)>(notes[x.id].updated||0))){notes[x.id]=mig(x);n++;persist(x)}});
+  (d.meta&&d.meta.folders||[]).forEach(f=>{if(!meta.folders.includes(f))meta.folders.push(f)});saveMeta();
+  if(cur&&notes[cur.id]){const id=cur.id;cur=null;openNote(id)}else{renderFolders();renderList()}
+  toast(n+(n===1?' nota importada':' notas importadas')+(nf?' · '+nf+(nf===1?' arquivo':' arquivos')+' de volta':'')+(ff?' · '+ff+' não couberam no tablet':''));$('bak').hidden=true;bakDue();
+}
+async function importFile(f){
+  try{
+    const top=await f.slice(0,64).text();
+    if(!top.startsWith(BAKMAGIC)){importData(JSON.parse(await f.text()));return}
+    toast('Importando backup…');
+    const nl=top.indexOf('\n',BAKMAGIC.length),hl=+top.slice(BAKMAGIC.length,nl);let off=nl+1; // o começo é só ASCII
+    const head=JSON.parse(await f.slice(off,off+hl).text());off+=hl;let nf=0,ff=0;
+    // primeiro os arquivos (PDFs e imagens), depois as notas que usam esses arquivos
+    for(const x of head.files||[]){
+      if(x&&x.k&&!await srcBytes({k:x.k})){const b=await f.slice(off,off+x.size).arrayBuffer();if(await storeSrc({k:x.k,name:x.name},b))nf++;else ff++}
+      off+=x.size||0}
+    importData(head,nf,ff);
+  }catch(e){toast('Esse arquivo não é um backup válido')}
+}
+let backingUp=false;
+$('bakBtn').onclick=()=>{$('bTxt').hidden=true;$('bak').hidden=false;bakInfo()};
 $('bClose').onclick=()=>$('bak').hidden=true;
-$('bExp').onclick=()=>saveFile('notas-backup-'+new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-')+'.json',new Blob([bakJSON()],{type:'application/json'}),'Backup salvo');
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bakJSON());toast('Backup copiado')}catch(e){toast('Não foi possível copiar')}};
-$('bImp').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importData);e.target.value=''};
-$('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeholder='Cole aqui o backup e toque de novo em Colar';t.focus()}else importData(t.value)};
+$('bExp').onclick=async()=>{if(backingUp)return;backingUp=true;$('bExp').disabled=true;toast('Preparando o backup…');
+  try{const edit=lastEdit(),r=await backupBlob();
+    const ok=await saveFile('notas-backup-'+new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-')+'.notas',r.blob,
+      'Backup salvo'+(r.nf?' com '+r.nf+(r.nf===1?' arquivo':' arquivos'):'')+(r.missing?' · '+r.missing+' arquivo(s) não estavam neste tablet':''));
+    if(ok){try{localStorage.setItem(BAKPREF,JSON.stringify({at:Date.now(),edit}))}catch(e){}bakDue();bakInfo()}
+  }catch(e){toast('Não consegui gerar o backup')}finally{backingUp=false;$('bExp').disabled=false}};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bakJSON());toast('Backup copiado (sem PDFs e imagens)')}catch(e){toast('Não foi possível copiar')}};
+$('bImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
+$('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeholder='Cole aqui o backup e toque de novo em Colar';t.focus()}else{try{importData(JSON.parse(t.value))}catch(e){toast('Esse texto não é um backup válido')}}};
 
 /* ---------- início ---------- */
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
@@ -1330,7 +1478,7 @@ if(!Object.keys(notes).length){
     html:`<h2>Como usar no ${IOS?'iPad':'Galaxy Tab'}</h2><ul class="todo"><li class="done">Abrir o app</li><li>Escrever na folha abaixo com ${PEN}</li><li>Adicionar um PDF ou uma foto pelo botão Inserir</li><li>Arrastar a barra de ferramentas para onde preferir</li></ul><div>${HOWTO}</div>`};
   n.txt='Como usar no '+(IOS?'iPad':'Galaxy Tab')+' Abrir o app Escrever na folha abaixo com '+PEN;notes[n.id]=n;saveLocal();
 }
-renderFolders();renderList();renderBar();placeBar();
+renderFolders();renderList();renderBar();placeBar();bakDue();
 if(matchMedia('(min-width:761px)').matches){const v=visible();if(v[0])openNote(v[0].id)}
 connect();
 })();
