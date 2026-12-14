@@ -1187,8 +1187,8 @@ $('tClr').onclick=()=>{if(!hasTT(cur))return;const pg=cur.tt,rm=pg.ink.map((s,i)
    Pouco depois de você parar de escrever, o título escrito é lido e vira texto no campo logo abaixo, que dá para corrigir.
    Se você digitar ou corrigir o título, ele não é mais trocado sozinho (até ser apagado).
    1) reconhecimento do próprio navegador, sem internet, quando existe (hoje o Chrome só tem isso no ChromeOS);
-   2) HW_ONLINE: serviço de escrita do Google, precisa de internet e envia só os traços do título. Desligado por enquanto. */
-const HW_ONLINE=false;
+   2) HW_ONLINE: serviço de escrita do Google (grátis, sem chave, não oficial), precisa de internet e envia só os traços do título. */
+const HW_ONLINE=true;
 let hwT=0,hwSeq=0,hwRec=null,hwNone=false;
 function hwSoon(){clearTimeout(hwT);const n=cur;if(!n)return;
   if(!hasTT(n)){if(n.ttAuto){n.title='';n.ttAuto=false;$('ttl').value='';persist(n);sizeTitle();renderListSoon()}return}
@@ -1206,10 +1206,12 @@ async function hwLocal(ink){const nv=navigator;if(hwNone||!nv.createHandwritingR
   ink.forEach(p=>{const st=new HandwritingStroke();for(let j=0;j<p.length;j+=3)st.addPoint({x:p[j],y:p[j+1],t:t+=8});t+=200;d.addStroke(st)});
   try{const r=await d.getPrediction();return r&&r[0]?r[0].text:null}finally{try{d.clear()}catch(e){}}}
 async function hwGoogle(ink){let t=0;const tr=ink.map(p=>{const X=[],Y=[],T=[];for(let j=0;j<p.length;j+=3){X.push(Math.round(p[j]));Y.push(Math.round(p[j+1]));T.push(t+=8)}t+=200;return[X,Y,T]});
-  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
-  try{const r=await fetch('https://inputtools.google.com/request?ime=handwriting&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-      body:JSON.stringify({options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:1000,writing_area_height:TTH},ink:tr,language:'pt'}]})});
-    const j=await r.json();return j&&j[0]==='SUCCESS'&&j[1]&&j[1][0]&&j[1][0][1]&&j[1][0][1][0]||null}finally{clearTimeout(to)}}
+  for(const language of ['pt_BR','pt']){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+    try{const r=await fetch('https://inputtools.google.com/request?ime=handwriting&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+        body:JSON.stringify({options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:1000,writing_area_height:TTH},ink:tr,language}]})});
+      const j=await r.json(),c=j&&j[0]==='SUCCESS'&&j[1]&&j[1][0]&&j[1][0][1]&&j[1][0][1][0];if(c)return c}
+    catch(e){if(e&&e.name==='AbortError')return null}finally{clearTimeout(to)}}
+  return null}
 
 /* ---------- laço: contorna traços para mover ou apagar ----------
    Um traço entra na seleção quando pelo menos metade dos pontos dele fica dentro do contorno. */
