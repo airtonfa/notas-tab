@@ -480,6 +480,8 @@ async function loadLocal(){
     list.forEach(n=>{if(n&&n.id){notes[n.id]=n;saved.set(n.id,n.updated)}});
     if(m&&m.folders){meta=m;savedMeta=JSON.stringify(m)}
     // formato antigo (todas as notas numa chave só): junta, grava nota por nota e só então apaga a cópia antiga
+    // como a versão antiga: sem nada no banco, tenta a cópia do localStorage
+    if(!old&&!list.length){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.notes)old=d}catch(e){}}
     if(old){Object.values(old.notes||{}).forEach(n=>{if(n&&n.id&&(!notes[n.id]||(n.updated||0)>(notes[n.id].updated||0)))notes[n.id]=n});if(!(m&&m.folders)&&old.meta)meta=old.meta}
   }else{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){notes=d.notes||{};meta=d.meta||meta}}catch(e){}}
   Object.values(notes).forEach(mig);
