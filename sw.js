@@ -1,9 +1,21 @@
 // Notas — service worker: funciona offline depois da primeira abertura
-const C = 'notas-v17';
+const C = 'notas-v18';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// Leitor de PDF, gerador de PDF e fontes: baixados já na instalação, para o primeiro PDF abrir mesmo sem internet.
+// Se a internet falhar nessa hora, a instalação segue e eles entram no cache na primeira vez que forem usados.
+const LIBS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+  'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap'
+];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => c.addAll(CORE).then(() => Promise.all(LIBS.map(u =>
+    caches.match(u)
+      .then(hit => hit ? c.put(u, hit) : fetch(u, { mode: 'cors' }).then(r => { if (r.ok) return c.put(u, r); }))
+      .catch(() => {})
+  )))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
