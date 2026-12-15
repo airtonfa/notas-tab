@@ -47,6 +47,8 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <symbol id="i-brush" viewBox="0 -960 960 960"><path d="M215-117q-33.83 0-66.92-11.5Q115-140 90-166q35-12 50-35t15-62q0-43.75 30.68-74.38Q216.35-368 260.18-368q43.82 0 74.32 30.62Q365-306.75 365-263q0 64-43.5 105T215-117Zm0-60q35 0 62.5-25t27.5-61q0-20-12.5-32.5T260-308q-20 0-32.5 12.5T215-263q0 39-8.5 57.5T175-183q6 1 20 3.5t20 2.5Zm230-177-90-95 376-376q14-14 31-14.5t32 14.5l29 29q15 15 14.5 32.5T823-732L445-354Zm-185 91Z"/></symbol>
 <symbol id="i-text" viewBox="0 -960 960 960"><path d="M290-160v-540H80v-100h520v100H390v540H290Zm360 0v-340H520v-100h360v100H750v340H650Z"/></symbol>
 <symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+<symbol id="i-lock" viewBox="0 -960 960 960"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z"/></symbol>
+<symbol id="i-unlock" viewBox="0 -960 960 960"><path d="M240-640h360v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85h-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640Zm0 480h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280Z"/></symbol>
 <symbol id="i-back" viewBox="0 -960 960 960"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></symbol>
 <symbol id="i-pin" viewBox="0 -960 960 960"><path d="m634-448 86 77v60H510v241l-30 30-30-30v-241H240v-60l80-77v-332h-50v-60h414v60h-50v332Zm-313 77h312l-59-55v-354H380v354l-59 55Zm156 0Z"/></symbol>
 <symbol id="i-trash" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-41v-60h188v-30h264v30h188v60h-41v570q0 24-18 42t-42 18H261Zm438-630H261v570h438v-570ZM367-266h60v-399h-60v399Zm166 0h60v-399h-60v399ZM261-750v570-570Z"/></symbol>
@@ -150,6 +152,9 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .sh h1{cursor:pointer}
 .top select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:15px;max-width:170px}
 .top button.on,.bar button.on,.pop button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.bar .zoomb.locked{opacity:.6}
+#popZoom:not(.locked) .lockmsg{display:none}
+#popZoom.locked #zoomOpts{opacity:.4;pointer-events:none}
 .bar .zoomb{min-width:56px;padding:0 6px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .work[data-dock=left] .bar .zoomb,.work[data-dock=right] .bar .zoomb{min-width:44px;padding:0 2px;font-size:12px;letter-spacing:-.02em}
 .app.focus .top{display:none}
@@ -294,6 +299,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
         <button id="insBtn" data-pop="popIns" title="Adicionar PDF, imagem ou folha" aria-label="Adicionar PDF, imagem ou folha"><svg class="i"><use href="#i-insert"/></svg></button>
         <button id="setupBtn" title="Formato do papel" aria-label="Formato do papel"><svg class="i"><use href="#i-setup"/></svg></button>
         <button id="zoomBtn" class="zoomb" data-pop="popZoom" title="Zoom" aria-label="Zoom"><span id="zoomVal">100%</span></button>
+        <button id="lockBtn" title="Zoom travado (toque para destravar)" aria-label="Travar ou destravar o zoom"><svg class="i"><use id="lockUse" href="#i-lock"/></svg></button>
         <span class="sep"></span>
         <span id="barText" style="display:contents">
           <button data-c="bold" title="Negrito" aria-label="Negrito"><svg class="i"><use href="#i-bold"/></svg></button>
@@ -377,6 +383,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
 </div>
 <div class="pop" id="popZoom" hidden>
   <div class="lab">Zoom</div>
+  <div class="lab lockmsg" id="zoomLockMsg">Zoom travado. Toque no cadeado para mudar.</div>
   <div id="zoomOpts"><button class="opt" data-z="0.1">10%</button><button class="opt" data-z="0.25">25%</button><button class="opt" data-z="0.5">50%</button><button class="opt" data-z="0.75">75%</button><button class="opt on" data-z="1.0">100%</button><button class="opt" data-z="1.5">150%</button><button class="opt" data-z="2.0">200%</button><button class="opt" data-z="w"><svg class="i"><use href="#i-fitw"/></svg>Largura da página</button><button class="opt" data-z="p"><svg class="i"><use href="#i-fitp"/></svg>Página inteira</button></div>
 </div>
 <div class="pop" id="popIns" hidden>
@@ -452,14 +459,14 @@ const FORMATS={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6],a5:[148,210
 let notes={}, meta={folders:['Trabalho','Pessoal']}, cur=null, folder='all', q='';
 let db=null, col=null, mode='text', tool='ball', color='#1d2024', finger='erase', lastPen=0;
 let sizes={ball:2.5,fount:4,pencil:2.5,marker:7,hl:8,er:14};
-let dock='top', fpos={x:.5,y:.04}, defSetup={fmt:'a4',orient:'p',w:210,h:297}, mMode='fit', mScope='doc';
+let dock='top', fpos={x:.5,y:.04}, defSetup={fmt:'a4',orient:'p',w:210,h:297}, mMode='fit', mScope='doc', zoomLock=true;
 const COLORS=['#1d2024','#2448d8','#d62e3a','#178a52','#8a3ffc','#ff8a00','#8a5a2b','#6b7280'];
 const HLCOLORS=['#ffe24a','#7ef0a0','#ff9ad5','#7fd3ff','#ffb35c'];
 const TOOLS=[['ball','Caneta esferográfica','i-ball'],['fount','Tinteiro','i-fount'],['pencil','Lápis','i-pencil'],['marker','Pincel','i-brush'],['hl','Marca-texto','i-hl'],['er','Borracha','i-erase'],['lasso','Laço: contorne a escrita para mover ou apagar','i-lasso'],['sel','Mover e redimensionar imagens','i-select']];
 const TPREF='notas-tab-tools';
 try{const t=JSON.parse(localStorage.getItem(TPREF)||'null');if(t){tool=t.tool||tool;color=t.color||color;sizes=Object.assign(sizes,t.sizes||{});if(['erase','draw','off'].includes(t.finger))finger=t.finger;
-  if(['top','bottom','left','right','float'].includes(t.dock))dock=t.dock;if(t.fpos)fpos=t.fpos;if(t.setup&&t.setup.fmt)defSetup=t.setup;if(['fit','expand'].includes(t.mMode))mMode=t.mMode;if(['doc','page'].includes(t.mScope))mScope=t.mScope}}catch(e){}
-const saveTools=()=>{try{localStorage.setItem(TPREF,JSON.stringify({tool,color,sizes,finger,dock,fpos,setup:defSetup,mMode,mScope}))}catch(e){}};
+  if(['top','bottom','left','right','float'].includes(t.dock))dock=t.dock;if(t.fpos)fpos=t.fpos;if(t.setup&&t.setup.fmt)defSetup=t.setup;if(['fit','expand'].includes(t.mMode))mMode=t.mMode;if(['doc','page'].includes(t.mScope))mScope=t.mScope;if(typeof t.zoomLock==='boolean')zoomLock=t.zoomLock}}catch(e){}
+const saveTools=()=>{try{localStorage.setItem(TPREF,JSON.stringify({tool,color,sizes,finger,dock,fpos,setup:defSetup,mMode,mScope,zoomLock}))}catch(e){}};
 
 /* ---------- armazenamento: local + nuvem ---------- */
 const LS='notas-tab-v1';
@@ -697,7 +704,7 @@ $('newNote').onclick=newNote;
 function openNote(id,keepScroll){
   const n=mig(notes[id]);if(!n)return;
   if(!cur||cur.id!==n.id){tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(n)}
-  cur=n;
+  cur=n;markNote();
   $('blank').hidden=true;$('editor').style.display='contents';$('app').classList.add('editing');
   $('ttl').value=cur.title||'';$('ed').innerHTML=sanitize(cur.html);
   $('noteFolder').value=cur.folder||'';
@@ -713,7 +720,7 @@ let rl;const renderListSoon=()=>{clearTimeout(rl);rl=setTimeout(renderList,300)}
 $('ttl').oninput=()=>{lastInput=Date.now();cur.title=$('ttl').value;cur.ttAuto=false;touch()};
 $('ed').oninput=()=>{lastInput=Date.now();cur.html=$('ed').innerHTML;cur.txt=$('ed').innerText.replace(/\s+/g,' ').trim();touch()};
 $('noteFolder').onchange=e=>{cur.folder=e.target.value;touch();renderList()};
-$('back').onclick=()=>closeNote();
+$('back').onclick=()=>leaveNote();
 function dropSources(n){Object.values(n.srcs||{}).forEach(s=>{idbDel(s.k);delete memSrc[s.k];delete pdfDocs[s.k];delete pdfWDocs[s.k]})}
 $('delBtn').onclick=async()=>{
   const n=cur;
@@ -721,6 +728,14 @@ $('delBtn').onclick=async()=>{
   n.trashed=true;persist(n);closeNote();
   toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
 };
+/* Voltar do Android: dentro da nota volta à página principal (não sai do app). No modo caneta, um Voltar sozinho
+   (braço encostando na barra) só avisa; é preciso tocar Voltar de novo em 3 segundos. */
+let backAt=0;
+function markNote(){try{if(!(history.state&&history.state.notas))history.pushState({notas:1},'')}catch(e){}}
+function leaveNote(){if(history.state&&history.state.notas){try{backAt=Date.now();history.back();return}catch(e){}}closeNote()}
+window.addEventListener('popstate',()=>{if(!cur||(history.state&&history.state.notas))return;
+  if(mode==='ink'&&Date.now()-backAt>3000){backAt=Date.now();markNote();toast('Toque em Voltar de novo para sair da nota');return}
+  backAt=0;closeNote()});
 function closeNote(){stopFling();lsel=null;tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
 $('copyBtn').onclick=async()=>{const t=(cur.title?cur.title+'\n\n':'')+$('ed').innerText;try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}};
 
@@ -780,8 +795,12 @@ function fsEl(){return document.fullscreenElement||document.webkitFullscreenElem
 // modo caneta = foco: esconde a lista e a barra de cima e pede tela cheia (no Android somem a barra de status e os botões de navegação)
 function setFocus(on){const a=$('app');if(a.classList.contains('focus')===on)return;a.classList.toggle('focus',on);setTimeout(()=>{sizeSheet();placeBar()},80)}
 function goFull(){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(matchMedia('(display-mode: fullscreen)').matches)return; // app instalado já abre em tela cheia
   if(fsEl()||!f||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return;try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{sizeSheet();placeBar()},80)));
+// se o braço fez a tela cheia cair, ela volta quando a caneta sai da tela (entre um traço e outro)
+let fullAt=0;document.addEventListener('pointerup',e=>{if(e.pointerType!=='pen'||mode!=='ink'||!cur||fsEl()||Date.now()-fullAt<1500)return;
+  fullAt=Date.now();setTimeout(()=>{if(!drawing&&mode==='ink'&&cur)goFull()},0)},true);
 $('paper').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;cur.paper=b.dataset.p;layoutKey='';sizeSheet();renderBar();touch()};
 
 /* menus que abrem ao lado do botão, longe da borda onde a barra está */
@@ -1254,6 +1273,10 @@ $('lDel').onclick=()=>{if(!lsel)return;const pg=lsel.pg,ink=pg.ink;
 /* ---------- caneta, dedo e rolagem com dois dedos ---------- */
 let drawing=null,dtile=null,undoS=[],redoS=[],pid=null;
 const press=e=>Math.round((e.pointerType==='pen'||e.pressure>0&&e.pressure!==.5?e.pressure:.5)*100);
+// a tela mudou de tamanho ou de lugar (barras do Android, tela cheia): o traço em andamento é cortado ali
+let vpJump=false;const markJump=()=>{if(drawing&&drawing.t&&!drawing.touch)vpJump=true};
+window.addEventListener('resize',markJump);if(window.visualViewport){visualViewport.addEventListener('resize',markJump);visualViewport.addEventListener('scroll',markJump)}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,markJump));
 const ptOn=(e,t)=>{const r=sheet.getBoundingClientRect(),k=scale*t.f;return[Math.round((e.clientX-r.left-t.left)/k*10)/10,Math.round((e.clientY-r.top-t.top)/k*10)/10,press(e)]};
 const tileAtY=e=>{const y=e.clientY-sheet.getBoundingClientRect().top;return tiles.find(t=>y>=t.top&&y<t.top+t.hp)};
 const touches=new Map();let pan=null;
@@ -1289,7 +1312,7 @@ scrollEl.addEventListener('pointerdown',e=>{
     cancelTouchDraw();
     const m=mid(),r=sheet.getBoundingClientRect();
     // dedos que chegam juntos podem dar zoom; um segundo contato atrasado (mão se apoiando) só rola
-    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,canZoom:Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m,hist:[]};
+    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,canZoom:!zoomLock&&Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m,hist:[]};
   }
 },true);
 scrollEl.addEventListener('pointermove',e=>{
@@ -1321,7 +1344,7 @@ function fling(p){
   flingRaf=requestAnimationFrame(step);
 }
 function endPinch(){
-  const p=pan;pan=null;if(!p)return;if(!p.zooming){fling(p);return}pinching=false;
+  const p=pan;pan=null;if(!p)return;if(!p.zooming||zoomLock){if(p.zooming){pinching=false;sheet.style.transform='';sheet.style.willChange=''}else fling(p);return}pinching=false;
   sheet.style.transform='';sheet.style.willChange='';const oldW=sheet.clientWidth;setZoom(p.z0*p.r,true);
   const k=sheet.clientWidth/oldW,nr=sheet.getBoundingClientRect();
   scrollEl.scrollLeft+=nr.left+p.P.x*k-p.m.x;scrollEl.scrollTop+=nr.top+p.P.y*k-p.m.y;
@@ -1333,15 +1356,30 @@ function setZoom(z,announce=true){
   if(announce)toast('Zoom '+Math.round(z*100)+'%');
 }
 // menu de zoom: 100% = folha na largura da área de escrita (o padrão); mantém no centro a parte que estava sendo vista
-function zoomTo(z){if(!cur)return;const t=centerTile(),f=t?(scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.offsetTop-t.top)/t.hp:0;setZoom(z,false);
+function zoomTo(z){if(!cur||zoomLock)return;const t=centerTile(),f=t?(scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.offsetTop-t.top)/t.hp:0;setZoom(z,false);
   const n=t&&tiles[t.i];if(n)scrollEl.scrollTop=sheet.offsetTop+n.top+f*n.hp-scrollEl.clientHeight/2;
   scrollEl.scrollLeft=Math.max(0,(scrollEl.scrollWidth-scrollEl.clientWidth)/2)}
-function fitWidth(){if(!cur)return;const t=centerTile(),f=t?(scrollEl.scrollTop-sheet.offsetTop-t.top)/t.hp:0;setZoom(1,false);scrollEl.scrollLeft=0;
+function fitWidth(){if(!cur||zoomLock)return;const t=centerTile(),f=t?(scrollEl.scrollTop-sheet.offsetTop-t.top)/t.hp:0;setZoom(1,false);scrollEl.scrollLeft=0;
   const n=t&&tiles[t.i];if(n)scrollEl.scrollTop=sheet.offsetTop+n.top+f*n.hp}
-function fitPage(){if(!cur||!cur.pages.length)return;const t=centerTile()||tiles[0];if(!t)return;
+function fitPage(){if(!cur||zoomLock||!cur.pages.length)return;const t=centerTile()||tiles[0];if(!t)return;
   const avail=scrollEl.clientHeight-24,hp1=t.hp/zoom;setZoom(Math.min(1,avail/hp1),false);
   const n=tiles[t.i];if(n){scrollEl.scrollTop=sheet.offsetTop+n.top-12;scrollEl.scrollLeft=Math.max(0,(scrollEl.scrollWidth-scrollEl.clientWidth)/2)}}
-$('zoomOpts').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;closePop();const z=b.dataset.z;z==='w'?fitWidth():z==='p'?fitPage():zoomTo(+z)};
+$('zoomOpts').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;closePop();if(zoomLock){toast('Zoom travado. Toque no cadeado para mudar.');return}const z=b.dataset.z;z==='w'?fitWidth():z==='p'?fitPage():zoomTo(+z)};
+
+/* cadeado do zoom: fechado, nada muda o zoom (dois dedos só rolam a página); aberto, o pinça volta a funcionar.
+   Só a mão de propósito abre: toque grande (palma), toque logo depois da caneta ou com outro dedo na tela é ignorado. */
+const allT=new Set();let lockTapOk=false;
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')allT.add(e.pointerId)},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>allT.delete(e.pointerId),true));
+function renderLock(){const b=$('lockBtn');$('lockUse').setAttribute('href',zoomLock?'#i-lock':'#i-unlock');b.classList.toggle('on',zoomLock);
+  b.title=zoomLock?'Zoom travado (toque para destravar)':'Zoom livre (toque para travar)';$('zoomBtn').classList.toggle('locked',zoomLock);$('popZoom').classList.toggle('locked',zoomLock)}
+$('lockBtn').addEventListener('pointerdown',e=>{lockTapOk=!(e.pointerType==='touch'&&(palmLike(e)||Date.now()-lastPen<700||allT.size>1))});
+$('lockBtn').onclick=e=>{const ok=e.detail===0||lockTapOk;lockTapOk=false;if(!ok)return;
+  zoomLock=!zoomLock;saveTools();renderLock();toast(zoomLock?'Zoom travado em '+Math.round(zoom*100)+'%. Dois dedos só rolam a página.':'Zoom destravado: dois dedos aproximam e afastam.')};
+renderLock();
+// com o cadeado fechado, Ctrl + roda do mouse e Ctrl + / − / 0 também não mudam o zoom
+document.addEventListener('wheel',e=>{if(zoomLock&&e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if(zoomLock&&(e.ctrlKey||e.metaKey)&&['+','=','-','_','0'].includes(e.key))e.preventDefault()},true);
 function centerTile(){const y=scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.offsetTop;return tiles.find(t=>y<t.top+t.hp+GAPPX)||tiles[tiles.length-1]}
 const tEnd=e=>{if(e.pointerType!=='touch')return;downT.delete(e.pointerId);touches.delete(e.pointerId);
   if(tBlock){touches.clear();pan=null;if(!downT.size)tBlock=false;return}
@@ -1379,7 +1417,7 @@ sheet.addEventListener('pointerdown',e=>{
     if(isPen||finger==='draw'){dtile=t;drawing={lasso:true,p:[x,y],touch:!isPen};placeLive(t);return}}
   const er=tool==='er'||side||(!isPen&&finger==='erase');
   if(er){drawing={er:true,removed:[],touch:!isPen};eraseAt(e);return}
-  dtile=t;drawing={t:tool,c:color,w:Math.round(sizes[tool]/t.f*100)/100,p:ptOn(e,t),touch:!isPen};placeLive(t);
+  vpJump=false;dtile=t;drawing={t:tool,c:color,w:Math.round(sizes[tool]/t.f*100)/100,p:ptOn(e,t),touch:!isPen,R:sheet.getBoundingClientRect()};placeLive(t);
 });
 sheet.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==pid)return;e.preventDefault();
@@ -1392,19 +1430,30 @@ sheet.addEventListener('pointermove',e=>{
     if(d.rz){const w=Math.max(40,Math.min(tot*1.5,g.w+(x-d.x0)));o.w=Math.round(w);o.h=Math.round(w*g.h/g.w)}
     else{o.x=Math.round(Math.max(-g.w*.8,Math.min(tot-g.w*.2,g.x+x-d.x0)));o.y=Math.round(Math.max(-g.h*.8,Math.min(dtile.h/dtile.f-g.h*.2,g.y+y-d.y0)))}
     const im=objEl(dtile.pg,o);if(im)styleObj(im,o,dtile.f);placeSel();return}
+  // a folha saiu do lugar embaixo da caneta (barra do Android apareceu ou sumiu): termina o traço aqui e começa outro,
+  // em vez de ligar os dois pontos com um risco
+  if(drawing.t&&!drawing.touch){const R=sheet.getBoundingClientRect(),o=drawing.R;
+    if(vpJump||(o&&(Math.abs(R.top-o.top)>1.5||Math.abs(R.left-o.left)>1.5||Math.abs(R.width-o.width)>1.5))){splitStroke(e);return}
+    drawing.R=R}
   evs.forEach(v=>{const q=ptOn(v,dtile),p=drawing.p,n=p.length;if(Math.hypot(q[0]-p[n-3],q[1]-p[n-2])>.6)p.push(...q)});
   lx.clearRect(0,0,live.width,live.height);drawStroke(lx,drawing,0,dtile.f);
   // escrevendo no fim da última folha em branco: cria a próxima
-  const pg=dtile.pg,P=cur.pages;if(pg.t==='blank'&&pg===P[P.length-1]&&drawing.p[drawing.p.length-2]>dtile.h/dtile.f-150){P.push(newBlank());sizeSheet()}
+  const pg=dtile.pg,P=cur.pages;if(pg.t==='blank'&&pg===P[P.length-1]&&drawing.p[drawing.p.length-2]>dtile.h/dtile.f-150){P.push(newBlank());sizeSheet();drawing.R=sheet.getBoundingClientRect()}
 });
+function commitStroke(){const s={t:drawing.t,c:drawing.c,w:drawing.w,p:drawing.p},t=tileOf(dtile.pg)||dtile;t.pg.ink.push(s);undoS.push({add:s,pg:t.pg});redoS=[];
+  if(t.on)drawTile(t);lx.clearRect(0,0,live.width,live.height);touch()}
+function splitStroke(e){
+  vpJump=false;const d=drawing;commitStroke();
+  const t=tileAtY(e);if(!t){drawing=null;dtile=null;return}  // pid continua: o resto do traço fora da folha é ignorado
+  dtile=t;drawing={t:d.t,c:d.c,w:Math.round(sizes[d.t]/t.f*100)/100,p:ptOn(e,t),touch:false,R:sheet.getBoundingClientRect()};placeLive(t)}
 function endStroke(e){
+  if(e&&e.pointerId===pid&&!drawing){pid=null;return}
   if(!drawing||(e&&e.pointerId!==pid))return;
   if(drawing.sel){const o=drawing.o,g=drawing.orig;if(o.x!==g.x||o.y!==g.y||o.w!==g.w)touch()}
   else if(drawing.lasso)endLasso(false);
   else if(drawing.lmove)endLMove(false);
   else if(drawing.er){if(drawing.removed.length){undoS.push({del:drawing.removed});redoS=[];touch()}}
-  else{const s={t:drawing.t,c:drawing.c,w:drawing.w,p:drawing.p},t=tileOf(dtile.pg)||dtile;t.pg.ink.push(s);undoS.push({add:s,pg:t.pg});redoS=[];
-    if(t.on)drawTile(t);lx.clearRect(0,0,live.width,live.height);touch()}
+  else commitStroke();
   drawing=null;pid=null;dtile=null;
 }
 sheet.addEventListener('pointerup',endStroke);
