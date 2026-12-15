@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14161a">
+<title>Mapa de toques</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#14161a;color:#e8eaed;font:15px/1.45 system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cv{position:fixed;inset:0;width:100vw;height:100dvh;touch-action:none;display:block}
+.panel{position:fixed;z-index:5;background:#1f232acc;backdrop-filter:blur(6px);border:1px solid #333a44;border-radius:14px;padding:10px 12px}
+#guide{top:10px;left:10px;max-width:min(520px,calc(100vw - 20px))}
+#guide h1{font-size:17px;margin:0 0 4px}
+#guide p{margin:4px 0 8px;color:#c9cdd3}
+#guide .step{font-size:13px;color:#9aa3ad}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;background:#2d6cdf;color:#fff;touch-action:manipulation}
+button.sec{background:#353b45;color:#e8eaed}
+button:disabled{opacity:.4}
+#live{bottom:10px;left:10px;font:12px/1.35 ui-monospace,monospace;white-space:pre;max-width:calc(100vw - 20px);pointer-events:none}
+#legend{top:10px;right:10px;font-size:13px;pointer-events:none}
+#legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#sum{position:fixed;inset:0;z-index:10;background:#14161a;overflow:auto;padding:18px;display:none}
+#sum pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:#1f232a;border-radius:12px;padding:12px}
+#rec{display:none;color:#ff6b6b;font-weight:700;margin-left:6px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="panel" id="guide">
+  <h1>Mapa de toques <span id="rec">● gravando</span></h1>
+  <div class="step" id="stepN"></div>
+  <p id="stepT"></p>
+  <div class="btns">
+    <button id="bGo">Começar teste</button>
+    <button id="bStop" class="sec" disabled>Terminar teste</button>
+    <button id="bSkip" class="sec">Pular</button>
+    <button id="bFull" class="sec">Tela cheia</button>
+    <button id="bClear" class="sec">Limpar manchas</button>
+    <button id="bSum" class="sec">Ver resumo</button>
+  </div>
+</div>
+<div class="panel" id="legend"><div><i style="background:#ff9f43"></i>dedo ou braço</div><div><i style="background:#4aa3ff"></i>caneta</div><div><i style="background:#ff4d4d"></i>toque cancelado pelo Android</div><div><i style="background:none;border:2px solid #fff;width:10px;height:10px"></i>contorno: primeiro toque</div></div>
+<div class="panel" id="live"></div>
+<div id="sum">
+  <h1 style="font-size:20px;margin:0 0 8px">Resumo dos testes</h1>
+  <p style="color:#c9cdd3;margin:0 0 10px">Tire um print desta tela ou toque em Copiar e cole a mensagem para o Claude.</p>
+  <div class="btns" style="margin-bottom:10px"><button id="bCopy">Copiar</button><button id="bBack" class="sec">Voltar aos testes</button></div>
+  <pre id="sumT"></pre>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
+let dpr=1;
+function size(){dpr=window.devicePixelRatio||1;cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);redraw()}
+// roteiro: cada teste mostra o que fazer; os toques ficam gravados até tocar em Terminar
+const STEPS=[
+ ['Só o braço','Apoie o braço na tela como se fosse escrever, sem a caneta. Deixe parado uns segundos e depois tire.'],
+ ['Braço e caneta','Escreva uma frase com a caneta, com o braço apoiado como de costume.'],
+ ['Braço na borda de baixo','Escreva na parte de baixo da tela, deixando o braço encostar na borda, como quando a barra do Android aparece.'],
+ ['Braço na borda do lado','Escreva perto da borda do lado onde você apoia o braço.'],
+ ['Um dedo','Toque e arraste um dedo pela tela algumas vezes.'],
+ ['Dois dedos rolando','Role com dois dedos para cima e para baixo, como faria para mudar de página.'],
+ ['Pinça','Aproxime e afaste dois dedos, como para mudar o zoom.'],
+ ['Mão apoiada','Apoie a lateral da mão (a palma), sem o braço, como se fosse escrever.']];
+let si=0,recording=null;const results=[];
+const ptrs=new Map();       // contatos na tela agora
+let marks=[];               // manchas desenhadas (rastro)
+const sys=[];               // eventos da janela (tamanho, tela cheia)
+function showStep(){
+  if(si>=STEPS.length){$('stepN').textContent='Todos os testes feitos';$('stepT').textContent='Toque em Ver resumo. Você pode repetir qualquer teste tocando em Começar teste de novo.';$('bSkip').disabled=true;return}
+  $('stepN').textContent=`Teste ${si+1} de ${STEPS.length}`;$('stepT').innerHTML='<b>'+STEPS[si][0]+':</b> '+STEPS[si][1];$('bSkip').disabled=false}
+function newRec(){const name=si<STEPS.length?STEPS[si][0]:'Teste livre '+(results.length+1);
+  return{name,t0:performance.now(),ev:[],ids:new Map(),maxSim:{touch:0,pen:0},cancels:[],sys:[]}}
+$('bGo').onclick=()=>{marks=[];redraw();recording=newRec();$('rec').style.display='inline';$('bGo').disabled=true;$('bStop').disabled=false};
+$('bStop').onclick=()=>{if(!recording)return;results.push(summarize(recording));recording=null;$('rec').style.display='none';$('bGo').disabled=false;$('bStop').disabled=true;if(si<STEPS.length)si++;showStep()};
+$('bSkip').onclick=()=>{if(recording)return;si++;showStep()};
+$('bClear').onclick=()=>{marks=[];redraw()};
+$('bFull').onclick=()=>{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(document.fullscreenElement){document.exitFullscreen()}else if(f){try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}};
+$('bSum').onclick=()=>{$('sumT').textContent=report();$('sum').style.display='block'};
+$('bBack').onclick=()=>{$('sum').style.display='none'};
+$('bCopy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('bCopy').textContent='Copiado'}catch(e){
+  const r=document.createRange();r.selectNodeContents($('sumT'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('bCopy').textContent='Selecionado: copie'}
+  setTimeout(()=>$('bCopy').textContent='Copiar',2500)};
+
+const col=(p,a=1)=>p.cancel?`rgba(255,77,77,${a})`:p.type==='pen'?`rgba(74,163,255,${a})`:`rgba(255,159,67,${a})`;
+function edge(x,y){return Math.round(Math.min(x,y,innerWidth-x,innerHeight-y))}
+function record(kind,e){
+  const p={type:e.pointerType,x:e.clientX,y:e.clientY,w:e.width||0,h:e.height||0,pr:e.pressure||0,prim:e.isPrimary};
+  if(!recording)return p;const r=recording,t=Math.round(performance.now()-r.t0);
+  r.ev.push([t,kind,e.pointerId,p.type,Math.round(p.x),Math.round(p.y),Math.round(p.w),Math.round(p.h)]);
+  let s=r.ids.get(e.pointerId);
+  if(!s){s={type:p.type,t0:t,t1:t,maxW:0,maxH:0,minEdge:1e9,dist:0,lx:p.x,ly:p.y,end:'',firstPrim:p.prim};r.ids.set(e.pointerId,s)}
+  s.t1=t;s.maxW=Math.max(s.maxW,p.w);s.maxH=Math.max(s.maxH,p.h);s.minEdge=Math.min(s.minEdge,edge(p.x,p.y));
+  s.dist+=Math.hypot(p.x-s.lx,p.y-s.ly);s.lx=p.x;s.ly=p.y;
+  if(kind==='up'||kind==='cancel')s.end=kind;
+  if(kind==='cancel')r.cancels.push({t,type:p.type,x:Math.round(p.x),y:Math.round(p.y),edge:edge(p.x,p.y)});
+  const sim={touch:0,pen:0};ptrs.forEach(q=>{if(q.type in sim)sim[q.type]++});
+  r.maxSim.touch=Math.max(r.maxSim.touch,sim.touch);r.maxSim.pen=Math.max(r.maxSim.pen,sim.pen);
+  return p}
+function mark(p,e){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];(evs.length?evs:[e]).forEach(v=>{
+  marks.push({x:v.clientX,y:v.clientY,w:Math.max(4,v.width||0),h:Math.max(4,v.height||0),type:p.type,cancel:false,prim:p.prim,id:e.pointerId})});
+  if(marks.length>6000)marks.splice(0,marks.length-6000)}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}const p=record('down',e);ptrs.set(e.pointerId,p);mark(p,e);soon()});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){if(e.pointerType==='pen'){hover={x:e.clientX,y:e.clientY,t:performance.now()};soon()}return}
+  const p=record('move',e);ptrs.set(e.pointerId,p);mark(p,e);soon()});
+let hover=null;
+cv.addEventListener('pointerup',e=>{record('up',e);ptrs.delete(e.pointerId);soon()});
+cv.addEventListener('pointercancel',e=>{const p=record('cancel',e);ptrs.delete(e.pointerId);
+  marks.forEach(m=>{if(m.id===e.pointerId)m.cancel=true});marks.push({x:p.x,y:p.y,w:Math.max(14,p.w),h:Math.max(14,p.h),type:p.type,cancel:true,ring:true});soon()});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+const sysEv=m=>{const t=recording?Math.round(performance.now()-recording.t0):null;sys.unshift(m);if(sys.length>4)sys.length=4;if(recording)recording.sys.push((t/1000).toFixed(1)+'s '+m);soon()};
+window.addEventListener('resize',()=>{size();sysEv('janela '+innerWidth+'x'+innerHeight)});
+document.addEventListener('fullscreenchange',()=>sysEv('tela cheia '+(document.fullscreenElement?'entrou':'saiu')));
+document.addEventListener('visibilitychange',()=>sysEv(document.hidden?'app saiu da tela':'app voltou'));
+
+let raf=0;const soon=()=>{if(!raf)raf=requestAnimationFrame(redraw)};
+function redraw(){raf=0;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+  for(const m of marks){cx.beginPath();cx.ellipse(m.x,m.y,m.w/2,m.h/2,0,0,7);
+    if(m.ring){cx.strokeStyle=col(m,1);cx.lineWidth=3;cx.stroke()}else{cx.fillStyle=col(m,m.type==='pen'?.5:.16);cx.fill()}}
+  ptrs.forEach(p=>{cx.beginPath();cx.ellipse(p.x,p.y,Math.max(6,p.w/2),Math.max(6,p.h/2),0,0,7);cx.fillStyle=col(p,.55);cx.fill();
+    if(p.prim){cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+    cx.fillStyle='#fff';cx.font='12px system-ui';cx.fillText(Math.round(p.w)+'×'+Math.round(p.h),p.x+Math.max(8,p.w/2)+4,p.y-4)});
+  if(hover&&performance.now()-hover.t<300){cx.beginPath();cx.arc(hover.x,hover.y,5,0,7);cx.strokeStyle='#4aa3ff';cx.lineWidth=1.5;cx.stroke()}
+  const L=[`janela ${innerWidth}x${innerHeight}  tela ${screen.width}x${screen.height}  dpr ${window.devicePixelRatio}  tela cheia ${document.fullscreenElement?'sim':'não'}`];
+  const act=[...ptrs.entries()];L.push('na tela agora: '+(act.length?act.map(([id,p])=>(p.type==='pen'?'caneta':'toque')+' '+Math.round(p.w)+'×'+Math.round(p.h)+(p.pr?' p'+p.pr.toFixed(2):'')).join(' | '):'nada'));
+  sys.forEach(s=>L.push(s));$('live').textContent=L.join('\n')}
+
+function summarize(r){
+  const ids=[...r.ids.values()],T=ids.filter(s=>s.type==='touch'),P=ids.filter(s=>s.type==='pen');
+  const mx=(a,f)=>a.length?Math.round(Math.max(...a.map(f))):0,mn=(a,f)=>a.length?Math.round(Math.min(...a.map(f))):0;
+  const big=T.filter(s=>s.maxW>38||s.maxH>38).length,canc=T.filter(s=>s.end==='cancel').length;
+  return{name:r.name,dur:((r.ev.length?r.ev[r.ev.length-1][0]:0)/1000).toFixed(1),touches:T.length,pens:P.length,maxSim:r.maxSim.touch,
+    tMaxW:mx(T,s=>s.maxW),tMaxH:mx(T,s=>s.maxH),tMinW:mn(T,s=>s.maxW),big,canc,penCanc:P.filter(s=>s.end==='cancel').length,
+    edgeMin:mn(T,s=>s.minEdge),moved:mx(T,s=>s.dist),
+    cancels:r.cancels.slice(0,6).map(c=>`${(c.t/1000).toFixed(1)}s ${c.type==='pen'?'caneta':'toque'} em ${c.x},${c.y} (borda a ${c.edge})`),
+    sys:r.sys.slice(0,6),
+    sizes:T.slice(0,8).map(s=>Math.round(s.maxW)+'×'+Math.round(s.maxH)+(s.end==='cancel'?' cancelado':'')+' borda '+s.minEdge)}}
+function report(){
+  const L=[`Mapa de toques · ${new Date().toLocaleString('pt-BR')}`,`janela ${innerWidth}x${innerHeight} · tela ${screen.width}x${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.match(/Chrome\/[\d.]+/)||''}`,''];
+  if(!results.length)L.push('Nenhum teste gravado ainda.');
+  results.forEach((s,i)=>{L.push(`${i+1}. ${s.name} (${s.dur}s)`);
+    L.push(`   toques: ${s.touches} (até ${s.maxSim} ao mesmo tempo) · caneta: ${s.pens}`);
+    if(s.touches)L.push(`   tamanho dos toques: até ${s.tMaxW}×${s.tMaxH} px, menor ${s.tMinW} px · maiores que 38 px: ${s.big} · mais perto da borda: ${s.edgeMin} px · andou até ${s.moved} px`);
+    if(s.sizes.length)L.push('   cada toque: '+s.sizes.join(' | '));
+    L.push(`   cancelados pelo Android: ${s.canc} toques, ${s.penCanc} da caneta`);
+    s.cancels.forEach(c=>L.push('     '+c));s.sys.forEach(c=>L.push('   sistema: '+c));L.push('')});
+  return L.join('\n')}
+showStep();size();
+}
+</script>
+</body>
+</html>
