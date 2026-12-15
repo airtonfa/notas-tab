@@ -1181,7 +1181,7 @@ tinkEl.addEventListener('pointerdown',e=>{
   if(!cur||tdraw||e.target.closest('button'))return;
   const isPen=e.pointerType==='pen'||e.pointerType==='mouse';
   if(e.pointerType==='pen')lastPen=Date.now();
-  if(!isPen&&(finger==='off'||tBlock||downT.size>1||Date.now()-lastPen<700||palmLike(e)))return;
+  if(!isPen&&(finger==='off'||tBlock||downT.size>1||Date.now()-lastPen<700||palmLike(e)||armLike(e)))return;
   e.preventDefault();e.stopPropagation();try{tinkEl.setPointerCapture(e.pointerId)}catch(x){}closePop();
   if(!cur.tt)cur.tt={ink:[]};
   const side=(e.buttons&32)||((e.buttons&2)&&e.pointerType==='pen');
@@ -1309,11 +1309,13 @@ const inSheet=e=>sheet.contains(e.target);
 function undoErase(rm){rm.slice().reverse().forEach(d=>d.pg.ink.splice(Math.min(d.i,d.pg.ink.length),0,d.s))}
 // dois dedos: rolam (em qualquer direção) e, se abrirem/fecharem, dão zoom.
 // Palma (toque largo) e toques enquanto a caneta está perto da tela não contam.
-const palmLike=e=>(e.width||0)>38||(e.height||0)>38;
-/* Braço apoiado (medido no Mapa de toques, 15/12): no tablet o braço chega como 1 ou 2 toques pequenos (até 16×29 px),
-   então o tamanho não serve. O que o denuncia: começa colado na borda de baixo, aparece logo depois da caneta,
+/* Medido no tablet do Airton (Mapa de toques, 15/12, 8 testes): dedos chegam com no máximo 8×9 px e nunca a menos de
+   104 px da borda; braço e mão chegam com 12 a 29 px num dos lados (às vezes começam menores e crescem). */
+const PALM_PX=11;
+const palmLike=e=>Math.max(e.width||0,e.height||0)>=PALM_PX;
+/* Braço apoiado que chega ainda pequeno: começa perto da borda de baixo, aparece logo depois da caneta,
    não anda junto como dois dedos e o Android costuma cancelar o toque ou mostrar a barra (a janela encolhe). */
-const ARM_EDGE=60,ARM_PEN=1500;
+const ARM_EDGE=80,ARM_PEN=1500;
 const armLike=e=>e.pointerType==='touch'&&(e.clientY>innerHeight-ARM_EDGE||(mode==='ink'&&Date.now()-lastPen<ARM_PEN));
 // Rejeição da palma: o zoom só muda com dois dedos de propósito. Se aparecer palma, caneta ou um terceiro
 // contato, o gesto inteiro é descartado (zoom e rolagem voltam ao que eram) até todos os dedos saírem da tela.
@@ -1444,7 +1446,7 @@ sheet.addEventListener('pointerdown',e=>{
   if(!isPen){
     if(finger==='off'||tBlock||downT.size>1||touches.size>1)return;
     if(Date.now()-lastPen<700)return;          // caneta perto da tela: é a mão apoiada
-    if((e.width||0)>38||(e.height||0)>38)return; // contato grande: palma
+    if(palmLike(e)||armLike(e))return; // contato largo ou colado na borda de baixo: braço ou palma
   }
   const t=tileAtY(e);if(!t)return;
   if(mode!=='ink'&&isPen)setMode('ink');
@@ -1464,6 +1466,7 @@ sheet.addEventListener('pointerdown',e=>{
 });
 sheet.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==pid)return;e.preventDefault();
+  if(drawing.touch&&palmLike(e)){cancelTouchDraw();return} // o contato cresceu: era braço ou palma
   if(drawing.touch&&touches.size>1)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   if(drawing.er){evs.forEach(v=>eraseAt(v));return}
