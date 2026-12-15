@@ -1310,6 +1310,11 @@ function undoErase(rm){rm.slice().reverse().forEach(d=>d.pg.ink.splice(Math.min(
 // dois dedos: rolam (em qualquer direção) e, se abrirem/fecharem, dão zoom.
 // Palma (toque largo) e toques enquanto a caneta está perto da tela não contam.
 const palmLike=e=>(e.width||0)>38||(e.height||0)>38;
+/* Braço apoiado (medido no Mapa de toques, 15/12): no tablet o braço chega como 1 ou 2 toques pequenos (até 16×29 px),
+   então o tamanho não serve. O que o denuncia: começa colado na borda de baixo, aparece logo depois da caneta,
+   não anda junto como dois dedos e o Android costuma cancelar o toque ou mostrar a barra (a janela encolhe). */
+const ARM_EDGE=60,ARM_PEN=1500;
+const armLike=e=>e.pointerType==='touch'&&(e.clientY>innerHeight-ARM_EDGE||(mode==='ink'&&Date.now()-lastPen<ARM_PEN));
 // Rejeição da palma: o zoom só muda com dois dedos de propósito. Se aparecer palma, caneta ou um terceiro
 // contato, o gesto inteiro é descartado (zoom e rolagem voltam ao que eram) até todos os dedos saírem da tela.
 const downT=new Set();let tBlock=false,t1At=0;
@@ -1333,13 +1338,13 @@ scrollEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;
   downT.add(e.pointerId);if(downT.size===1){tBlock=false;t1At=Date.now()}
   if(tBlock)return;
-  if(palmLike(e)||Date.now()-lastPen<700||(drawing&&!drawing.touch)||downT.size>2){abortGesture();return}
+  if(palmLike(e)||armLike(e)||Date.now()-lastPen<700||(drawing&&!drawing.touch)||downT.size>2){why(armLike(e)?'braço':'palma');abortGesture();return}
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size===2&&(mode==='ink'||inSheet(e))){
     cancelTouchDraw();
     const m=mid(),r=sheet.getBoundingClientRect();
     // dedos que chegam juntos podem dar zoom; um segundo contato atrasado (mão se apoiando) só rola
-    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,canZoom:!zoomLock&&Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m,hist:[]};
+    pan={...m,top:scrollEl.scrollTop,left:scrollEl.scrollLeft,d0:dist(),z0:zoom,zooming:false,go:false,s0:new Map([...touches].map(([k,v])=>[k,{...v}])),canZoom:!zoomLock&&Date.now()-t1At<350,P:{x:m.x-r.left,y:m.y-r.top},r:1,m,hist:[]};
   }
 },true);
 scrollEl.addEventListener('pointermove',e=>{
@@ -1349,6 +1354,10 @@ scrollEl.addEventListener('pointermove',e=>{
   if(!pan||touches.size<2)return;
   const m=mid();let r=dist()/pan.d0;
   if(!pan.zooming&&pan.canZoom&&Math.abs(r-1)>.12){pan.zooming=true;pinching=true;sheet.style.willChange='transform';tiles.forEach(cancelRender);pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
+  // só rola quando os dois contatos andam juntos; um parado e o outro arrastando é o braço ou a mão
+  if(!pan.zooming&&!pan.go){const d=[...touches].map(([k,v])=>{const o=pan.s0.get(k)||v;return{x:v.x-o.x,y:v.y-o.y}}),n=d.map(v=>Math.hypot(v.x,v.y));
+    if(n[0]>=6&&n[1]>=6&&d[0].x*d[1].x+d[0].y*d[1].y>0){pan.go=true;pan.x=m.x;pan.y=m.y}
+    else{if(Math.max(n[0],n[1])>40&&Math.min(n[0],n[1])<4){why('braço');abortGesture()}return}}
   if(!pan.zooming){why('dois dedos');scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);
     const h=pan.hist;h.push({t:performance.now(),x:m.x,y:m.y});if(h.length>10)h.shift();return}
   r=Math.max(ZMIN/pan.z0,Math.min(ZMAX/pan.z0,r));pan.r=r;pan.m=m;
@@ -1412,9 +1421,14 @@ const tEnd=e=>{if(e.pointerType!=='touch')return;downT.delete(e.pointerId);touch
   if(tBlock){touches.clear();pan=null;if(!downT.size)tBlock=false;return}
   if(e.type==='pointercancel'&&pan){abortGesture();return} // o sistema cancelou: costuma ser palma
   // o sistema cancelou um toque logo depois de uma rolagem com dois dedos: era o braço na borda; a página volta
-  if(e.type==='pointercancel'&&lastPan&&Date.now()-lastPan.at<1200){const l=lastPan;lastPan=null;stopFling();why('desfeita');scrollEl.scrollTop=l.top;scrollEl.scrollLeft=l.left;return}
+  if(e.type==='pointercancel'&&lastPan&&Date.now()-lastPan.at<2000){const l=lastPan;lastPan=null;stopFling();why('desfeita');scrollEl.scrollTop=l.top;scrollEl.scrollLeft=l.left;return}
   if(touches.size<2&&pan)endPinch()};
 scrollEl.addEventListener('pointerup',tEnd,true);scrollEl.addEventListener('pointercancel',tEnd,true);
+// a barra do Android subiu ou desceu (janela mudou de altura) durante ou logo depois de uma rolagem com dois dedos: era o braço
+let lastWH=innerHeight,lastWW=innerWidth;
+window.addEventListener('resize',()=>{const hc=innerWidth===lastWW&&innerHeight!==lastWH;lastWH=innerHeight;lastWW=innerWidth;if(!hc)return;
+  if(pan&&!pan.zooming){why('braço');abortGesture();return}
+  if(lastPan&&Date.now()-lastPan.at<2000){const l=lastPan;lastPan=null;stopFling();why('desfeita');scrollEl.scrollTop=l.top;scrollEl.scrollLeft=l.left}});
 sheet.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 scrollEl.addEventListener('touchmove',e=>{if(mode==='ink')e.preventDefault()},{passive:false});
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
