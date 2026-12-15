@@ -1318,8 +1318,12 @@ function cancelTouchDraw(){if(!(drawing&&drawing.touch))return;
   if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
   if(drawing.lmove)endLMove(true);if(drawing.lasso)endLasso(true);
   lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null}
+// por que a página rolou por último (para o diagnóstico)
+let scrWhy='',scrWhyAt=0;const why=w=>{scrWhy=w;scrWhyAt=Date.now()};
+// última rolagem com dois dedos: se o sistema cancelar um toque logo depois, era o braço e a rolagem é desfeita
+let lastPan=null;
 function abortGesture(){
-  const p=pan;pan=null;tBlock=true;cancelTouchDraw();if(!p)return;
+  const p=pan;pan=null;tBlock=true;cancelTouchDraw();if(!p)return;why('desfeita');
   if(p.zooming){pinching=false;sheet.style.transform='';sheet.style.willChange='';layoutKey='';sizeSheet()}
   scrollEl.scrollTop=p.top;scrollEl.scrollLeft=p.left;
 }
@@ -1345,7 +1349,7 @@ scrollEl.addEventListener('pointermove',e=>{
   if(!pan||touches.size<2)return;
   const m=mid();let r=dist()/pan.d0;
   if(!pan.zooming&&pan.canZoom&&Math.abs(r-1)>.12){pan.zooming=true;pinching=true;sheet.style.willChange='transform';tiles.forEach(cancelRender);pan.d0=dist()/ (r>1?1.08:.92);r=dist()/pan.d0}
-  if(!pan.zooming){scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);
+  if(!pan.zooming){why('dois dedos');scrollEl.scrollTop=pan.top-(m.y-pan.y);scrollEl.scrollLeft=pan.left-(m.x-pan.x);
     const h=pan.hist;h.push({t:performance.now(),x:m.x,y:m.y});if(h.length>10)h.shift();return}
   r=Math.max(ZMIN/pan.z0,Math.min(ZMAX/pan.z0,r));pan.r=r;pan.m=m;
   const tx=(m.x-pan.x)+pan.P.x*(1-r),ty=(m.y-pan.y)+pan.P.y*(1-r);
@@ -1360,14 +1364,14 @@ function fling(p){
   let vx=(last.x-first.x)/dt,vy=(last.y-first.y)/dt;const sp=Math.hypot(vx,vy);if(sp<.3)return;
   if(sp>6){vx*=6/sp;vy*=6/sp}
   let prev=now;stopFling();
-  const step=t=>{const d=Math.min(32,t-prev);prev=t;const top=scrollEl.scrollTop,left=scrollEl.scrollLeft;
+  const step=t=>{const d=Math.min(32,t-prev);prev=t;const top=scrollEl.scrollTop,left=scrollEl.scrollLeft;why('inércia');
     scrollEl.scrollTop=top-vy*d;scrollEl.scrollLeft=left-vx*d;const k=Math.exp(-d/325);vx*=k;vy*=k;
     if(Math.hypot(vx,vy)<.02||(scrollEl.scrollTop===top&&scrollEl.scrollLeft===left)){flingRaf=0;return}
     flingRaf=requestAnimationFrame(step)};
   flingRaf=requestAnimationFrame(step);
 }
 function endPinch(){
-  const p=pan;pan=null;if(!p)return;if(!p.zooming||zoomLock){if(p.zooming){pinching=false;sheet.style.transform='';sheet.style.willChange=''}else fling(p);return}pinching=false;
+  const p=pan;pan=null;if(!p)return;if(!p.zooming||zoomLock){if(p.zooming){pinching=false;sheet.style.transform='';sheet.style.willChange=''}else{lastPan={top:p.top,left:p.left,at:Date.now()};fling(p)}return}pinching=false;
   sheet.style.transform='';sheet.style.willChange='';const oldW=sheet.clientWidth;setZoom(p.z0*p.r,true);
   const k=sheet.clientWidth/oldW,nr=sheet.getBoundingClientRect();
   scrollEl.scrollLeft+=nr.left+p.P.x*k-p.m.x;scrollEl.scrollTop+=nr.top+p.P.y*k-p.m.y;
@@ -1407,6 +1411,8 @@ function centerTile(){const y=scrollEl.scrollTop+scrollEl.clientHeight/2-sheet.o
 const tEnd=e=>{if(e.pointerType!=='touch')return;downT.delete(e.pointerId);touches.delete(e.pointerId);
   if(tBlock){touches.clear();pan=null;if(!downT.size)tBlock=false;return}
   if(e.type==='pointercancel'&&pan){abortGesture();return} // o sistema cancelou: costuma ser palma
+  // o sistema cancelou um toque logo depois de uma rolagem com dois dedos: era o braço na borda; a página volta
+  if(e.type==='pointercancel'&&lastPan&&Date.now()-lastPan.at<1200){const l=lastPan;lastPan=null;stopFling();why('desfeita');scrollEl.scrollTop=l.top;scrollEl.scrollLeft=l.left;return}
   if(touches.size<2&&pan)endPinch()};
 scrollEl.addEventListener('pointerup',tEnd,true);scrollEl.addEventListener('pointercancel',tEnd,true);
 sheet.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -1636,11 +1642,14 @@ if((()=>{try{return localStorage.getItem('notas-debug')==='1'}catch(e){return fa
       `visível ${v?Math.round(v.width)+'x'+Math.round(v.height)+' +'+Math.round(v.offsetTop):'-'}  modo ${dm}  telaCheia ${fsEl()?'sim':'não'}`,
       `origem ${lastE&&Number.isFinite(lastE.screenY)?Math.round(lastE.screenX-lastE.clientX)+','+Math.round(lastE.screenY-lastE.clientY):'-'}  puxado ${Math.round(pinDy)}  coordOK ${scrOK}`,...log].join('\n')};
   const soon=()=>{if(!raf)raf=requestAnimationFrame(show)};
-  const add=m=>{log.unshift(new Date().toTimeString().slice(0,8)+' '+m);if(log.length>6)log.length=6;soon()};
+  const add=m=>{log.unshift(new Date().toTimeString().slice(0,8)+' '+m);if(log.length>10)log.length=10;soon()};
   window.addEventListener('resize',()=>add('resize '+innerWidth+'x'+innerHeight));
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>add('visível '+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)));
   ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>add('telaCheia '+(fsEl()?'entrou':'saiu'))));
-  document.addEventListener('pointercancel',e=>add('cancelado '+e.pointerType),true);
+  document.addEventListener('pointercancel',e=>add('cancelado '+e.pointerType+' '+Math.round(e.clientX)+','+Math.round(e.clientY)),true);
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')add('toque '+Math.round(e.clientX)+','+Math.round(e.clientY)+' tam '+Math.round(e.width||0)+'x'+Math.round(e.height||0))},true);
+  {let st=scrollEl.scrollTop;scrollEl.addEventListener('scroll',()=>{const d=Math.round(scrollEl.scrollTop-st);st=scrollEl.scrollTop;
+    if(Math.abs(d)>=15)add('rolou '+d+' '+(Date.now()-scrWhyAt<150?scrWhy:'sistema'))},{passive:true})}
   document.addEventListener('pointermove',e=>{if(e.pointerType==='pen'){lastE=e;soon()}},{capture:true,passive:true});
   show();
 }
