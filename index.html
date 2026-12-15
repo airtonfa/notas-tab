@@ -97,9 +97,9 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 </svg>
 
 <style>
-.app{display:grid;grid-template-columns:clamp(260px,28vw,330px) minmax(0,1fr);height:100dvh;width:100vw}
+.app{display:grid;grid-template-columns:clamp(260px,28vw,330px) minmax(0,1fr);height:var(--appH,100dvh);width:100vw}
 .app.focus{grid-template-columns:minmax(0,1fr)}.app.focus .sidewrap{display:none}
-.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100dvh}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:var(--appH,100dvh)}
 .sh{padding:16px 14px 8px;display:flex;align-items:center;gap:6px}
 .sh h1{font:600 26px/1.05 Newsreader,Georgia,serif;margin:0 auto 0 4px}
 .sync{font-size:13px;color:var(--mut);padding:0 18px 6px;display:flex;align-items:center;gap:6px}
@@ -123,7 +123,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 .fab button,.fab label{padding:0 6px;white-space:nowrap}
 .fab button{flex:1;background:var(--ink);color:var(--bg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px}
 .fab label{flex:1;background:var(--side);color:var(--ink);border:1px solid var(--line);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;cursor:pointer}
-.sidewrap{position:relative;height:100dvh}
+.sidewrap{position:relative;height:var(--appH,100dvh)}
 .iosb{margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hl) 35%,var(--card));font-size:14px;line-height:1.4}
 .iosb button{min-height:32px;padding:0 10px;font-weight:700;color:var(--acc)}
 </style>
@@ -146,7 +146,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 </div>
 
 <style>
-.main{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.main{display:flex;flex-direction:column;height:var(--appH,100dvh);overflow:hidden}
 .top{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .top .grow{flex:1}
 .sh h1{cursor:pointer}
@@ -736,7 +736,7 @@ function leaveNote(){if(history.state&&history.state.notas){try{backAt=Date.now(
 window.addEventListener('popstate',()=>{if(!cur||(history.state&&history.state.notas))return;
   if(mode==='ink'&&Date.now()-backAt>3000){backAt=Date.now();markNote();toast('Toque em Voltar de novo para sair da nota');return}
   backAt=0;closeNote()});
-function closeNote(){stopFling();lsel=null;tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
+function closeNote(){stopFling();if(typeof unpin==='function')unpin();lsel=null;tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
 $('copyBtn').onclick=async()=>{const t=(cur.title?cur.title+'\n\n':'')+$('ed').innerText;try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}};
 
 /* ---------- ferramentas de texto ---------- */
@@ -757,7 +757,7 @@ function edVis(){if(cur)$('ed').style.display=mode==='text'||cur.html||!cur.page
 function setMode(m){mode=m;$('mText').classList.toggle('on',m==='text');$('mInk').classList.toggle('on',m==='ink');
   $('barText').hidden=m!=='text';$('barInk').hidden=m!=='ink';$('scroll').classList.toggle('inkmode',m==='ink');
   if(m==='ink'&&cur&&!cur.pages.length){cur.pages.push(newBlank());touch();sizeSheet()}
-  if(m!=='ink')setMEdit(false);
+  if(m!=='ink'){setMEdit(false);if(typeof unpin==='function')unpin()}
   setFocus(m==='ink');if(m==='ink')goFull();
   edVis();closePop();placeBar();sizeTitle();
   if(m==='ink'&&cur&&cur.html)$('sheet').scrollIntoView({block:'nearest'});}
@@ -1275,6 +1275,29 @@ let drawing=null,dtile=null,undoS=[],redoS=[],pid=null;
 const press=e=>Math.round((e.pointerType==='pen'||e.pressure>0&&e.pressure!==.5?e.pressure:.5)*100);
 // a tela mudou de tamanho ou de lugar (barras do Android, tela cheia): o traço em andamento é cortado ali
 let vpJump=false;const markJump=()=>{if(drawing&&drawing.t&&!drawing.touch)vpJump=true};
+/* Folha parada na tela: quando o braço faz aparecer a barra do Android, a área visível do app desce e encolhe,
+   e tudo andaria junto. A caneta informa onde a área visível está na tela física (screenY - clientY); o app então
+   puxa o conteúdo de volta para o lugar de antes e mantém a altura de tela cheia. A barra só cobre a borda.
+   Se o aparelho informar essas coordenadas de um jeito que não bate, isso se desliga sozinho. */
+let scrOK=true,scrBad=0,lastO=null,lastIH=0,lastIW=0,pin=null,pinDy=0,shrunkAt=0;
+const appEl=$('app');
+const scrKnown=e=>scrOK&&Number.isFinite(e.screenY)&&Number.isFinite(e.clientY);
+const vpO=e=>scrKnown(e)?[e.screenX-e.clientX,e.screenY-e.clientY]:[0,0];
+const sheetOnScreen=e=>{const R=sheet.getBoundingClientRect(),o=vpO(e);return{top:R.top+o[1],left:R.left+o[0],width:R.width}};
+function setPin(dy){pinDy=dy;if(pin&&innerHeight<pin.h)appEl.style.setProperty('--appH',pin.h+'px');else appEl.style.removeProperty('--appH');appEl.style.transform=dy?`translateY(${-dy}px)`:''}
+function unpin(){pin=null;shrunkAt=0;setPin(0)}
+function pinFor(e){
+  if(mode!=='ink'||!cur||!scrKnown(e)){if(pin)unpin();return}
+  const o=[e.screenX-e.clientX,e.screenY-e.clientY],h=innerHeight,w=innerWidth;
+  // com a janela do mesmo tamanho, a origem não pode mudar; se muda, as coordenadas da tela não servem
+  if(lastO&&h===lastIH&&w===lastIW&&(Math.abs(o[0]-lastO[0])>2||Math.abs(o[1]-lastO[1])>2)&&++scrBad>=3){scrOK=false;unpin();return}
+  lastO=o;lastIH=h;lastIW=w;
+  if(!pin||h>=pin.h-1||w!==pin.w){pin={o,h,w};shrunkAt=0;setPin(0);return}
+  if(!shrunkAt)shrunkAt=Date.now();
+  if(!drawing&&Date.now()-shrunkAt>10000){pin={o,h,w};shrunkAt=0;setPin(0);return} // a barra ficou: passa a ser o normal
+  const dy=o[1]-pin.o[1];setPin(dy>0&&dy<=pin.h-h+2&&dy<=160?dy:0)}
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')pinFor(e)},true);
+document.addEventListener('pointermove',e=>{if(e.pointerType==='pen')pinFor(e)},true);
 window.addEventListener('resize',markJump);if(window.visualViewport){visualViewport.addEventListener('resize',markJump);visualViewport.addEventListener('scroll',markJump)}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,markJump));
 const ptOn=(e,t)=>{const r=sheet.getBoundingClientRect(),k=scale*t.f;return[Math.round((e.clientX-r.left-t.left)/k*10)/10,Math.round((e.clientY-r.top-t.top)/k*10)/10,press(e)]};
@@ -1417,7 +1440,7 @@ sheet.addEventListener('pointerdown',e=>{
     if(isPen||finger==='draw'){dtile=t;drawing={lasso:true,p:[x,y],touch:!isPen};placeLive(t);return}}
   const er=tool==='er'||side||(!isPen&&finger==='erase');
   if(er){drawing={er:true,removed:[],touch:!isPen};eraseAt(e);return}
-  vpJump=false;dtile=t;drawing={t:tool,c:color,w:Math.round(sizes[tool]/t.f*100)/100,p:ptOn(e,t),touch:!isPen,R:sheet.getBoundingClientRect()};placeLive(t);
+  vpJump=false;dtile=t;drawing={t:tool,c:color,w:Math.round(sizes[tool]/t.f*100)/100,p:ptOn(e,t),touch:!isPen,R:sheetOnScreen(e)};placeLive(t);
 });
 sheet.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==pid)return;e.preventDefault();
@@ -1432,20 +1455,21 @@ sheet.addEventListener('pointermove',e=>{
     const im=objEl(dtile.pg,o);if(im)styleObj(im,o,dtile.f);placeSel();return}
   // a folha saiu do lugar embaixo da caneta (barra do Android apareceu ou sumiu): termina o traço aqui e começa outro,
   // em vez de ligar os dois pontos com um risco
-  if(drawing.t&&!drawing.touch){const R=sheet.getBoundingClientRect(),o=drawing.R;
-    if(vpJump||(o&&(Math.abs(R.top-o.top)>1.5||Math.abs(R.left-o.left)>1.5||Math.abs(R.width-o.width)>1.5))){splitStroke(e);return}
+  if(drawing.t&&!drawing.touch){const R=sheetOnScreen(e),o=drawing.R;
+    // com a posição na tela conhecida, só corta se a folha andou de verdade embaixo da caneta
+    if((vpJump&&!scrKnown(e))||(o&&(Math.abs(R.top-o.top)>1.5||Math.abs(R.left-o.left)>1.5||Math.abs(R.width-o.width)>1.5))){splitStroke(e);return}
     drawing.R=R}
   evs.forEach(v=>{const q=ptOn(v,dtile),p=drawing.p,n=p.length;if(Math.hypot(q[0]-p[n-3],q[1]-p[n-2])>.6)p.push(...q)});
   lx.clearRect(0,0,live.width,live.height);drawStroke(lx,drawing,0,dtile.f);
   // escrevendo no fim da última folha em branco: cria a próxima
-  const pg=dtile.pg,P=cur.pages;if(pg.t==='blank'&&pg===P[P.length-1]&&drawing.p[drawing.p.length-2]>dtile.h/dtile.f-150){P.push(newBlank());sizeSheet();drawing.R=sheet.getBoundingClientRect()}
+  const pg=dtile.pg,P=cur.pages;if(pg.t==='blank'&&pg===P[P.length-1]&&drawing.p[drawing.p.length-2]>dtile.h/dtile.f-150){P.push(newBlank());sizeSheet();drawing.R=sheetOnScreen(e)}
 });
 function commitStroke(){const s={t:drawing.t,c:drawing.c,w:drawing.w,p:drawing.p},t=tileOf(dtile.pg)||dtile;t.pg.ink.push(s);undoS.push({add:s,pg:t.pg});redoS=[];
   if(t.on)drawTile(t);lx.clearRect(0,0,live.width,live.height);touch()}
 function splitStroke(e){
   vpJump=false;const d=drawing;commitStroke();
   const t=tileAtY(e);if(!t){drawing=null;dtile=null;return}  // pid continua: o resto do traço fora da folha é ignorado
-  dtile=t;drawing={t:d.t,c:d.c,w:Math.round(sizes[d.t]/t.f*100)/100,p:ptOn(e,t),touch:false,R:sheet.getBoundingClientRect()};placeLive(t)}
+  dtile=t;drawing={t:d.t,c:d.c,w:Math.round(sizes[d.t]/t.f*100)/100,p:ptOn(e,t),touch:false,R:sheetOnScreen(e)};placeLive(t)}
 function endStroke(e){
   if(e&&e.pointerId===pid&&!drawing){pid=null;return}
   if(!drawing||(e&&e.pointerId!==pid))return;
@@ -1599,6 +1623,27 @@ function ask(t,p,input,okL,bad,noL){return new Promise(res=>{$('dNo').textConten
   const done=v=>{$('dlg').hidden=true;$('dOk').onclick=$('dNo').onclick=$('dI').onkeydown=null;res(v)};
   $('dOk').onclick=()=>done(input?$('dI').value:true);$('dNo').onclick=()=>done(null);
   $('dI').onkeydown=e=>{if(e.key==='Enter')done($('dI').value)}})}
+
+/* Diagnóstico (abra uma vez no Chrome com ?debug para ligar e ?debug=0 para desligar; vale também no app instalado):
+   mostra o tamanho da área visível, a origem na tela, o modo de exibição e os últimos eventos de barra e tela cheia. */
+try{const q=location.search;if(/[?&]debug=0\b/.test(q))localStorage.removeItem('notas-debug');else if(/[?&]debug\b/.test(q))localStorage.setItem('notas-debug','1')}catch(e){}
+if((()=>{try{return localStorage.getItem('notas-debug')==='1'}catch(e){return false}})()){
+  const box=document.createElement('div');box.id='dbg';
+  box.style.cssText='position:fixed;left:6px;bottom:6px;z-index:40;background:#000c;color:#7f7;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre;max-width:70vw';
+  document.body.appendChild(box);const log=[];let lastE=null,raf=0;
+  const show=()=>{raf=0;const v=window.visualViewport,dm=['fullscreen','standalone','minimal-ui','browser'].find(m=>matchMedia('(display-mode: '+m+')').matches)||'?';
+    box.textContent=[`janela ${innerWidth}x${innerHeight}  tela ${screen.width}x${screen.height}  dpr ${devicePixelRatio}`,
+      `visível ${v?Math.round(v.width)+'x'+Math.round(v.height)+' +'+Math.round(v.offsetTop):'-'}  modo ${dm}  telaCheia ${fsEl()?'sim':'não'}`,
+      `origem ${lastE&&Number.isFinite(lastE.screenY)?Math.round(lastE.screenX-lastE.clientX)+','+Math.round(lastE.screenY-lastE.clientY):'-'}  puxado ${Math.round(pinDy)}  coordOK ${scrOK}`,...log].join('\n')};
+  const soon=()=>{if(!raf)raf=requestAnimationFrame(show)};
+  const add=m=>{log.unshift(new Date().toTimeString().slice(0,8)+' '+m);if(log.length>6)log.length=6;soon()};
+  window.addEventListener('resize',()=>add('resize '+innerWidth+'x'+innerHeight));
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>add('visível '+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)));
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>add('telaCheia '+(fsEl()?'entrou':'saiu'))));
+  document.addEventListener('pointercancel',e=>add('cancelado '+e.pointerType),true);
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='pen'){lastE=e;soon()}},{capture:true,passive:true});
+  show();
+}
 let tt;function toast(m,act,fn){$('tMsg').textContent=m;const a=$('tAct');a.hidden=!act;a.textContent=act||'';a.onclick=()=>{fn&&fn();$('toast').hidden=true};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)}
 
 document.addEventListener('keydown',e=>{
