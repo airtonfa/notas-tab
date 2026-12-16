@@ -522,10 +522,13 @@ addEventListener('pagehide',()=>flushNow());
 const timers={};
 function persist(n){
   n.updated=Math.max(Date.now(),(n.updated||0)+1);saveLocal();
+  emit('mudou',n.id);
   clearTimeout(timers[n.id]);
   timers[n.id]=setTimeout(()=>{if(col)col.doc(n.id).set(clean(n)).catch(()=>setSync(false))},700);
 }
 function clean(n){return JSON.parse(JSON.stringify(n))}
+// avisos para a cópia no Google Drive (drive.js)
+function emit(t,id){try{dispatchEvent(new CustomEvent('notas:'+t,{detail:id}))}catch(e){}}
 function saveMeta(){saveLocal();if(col)col.doc('_meta').set({folders:meta.folders}).catch(()=>{})}
 function setSync(on){const s=$('sync');s.classList.toggle('on',on&&!saveFail);s.classList.toggle('err',saveFail);s.querySelector('span').textContent=saveFail?'Não foi possível salvar (falta espaço?)':on?'Sincronizado na sua conta Claude':'Salvo neste aparelho'}
 
@@ -724,7 +727,7 @@ $('back').onclick=()=>leaveNote();
 function dropSources(n){Object.values(n.srcs||{}).forEach(s=>{idbDel(s.k);delete memSrc[s.k];delete pdfDocs[s.k];delete pdfWDocs[s.k]})}
 $('delBtn').onclick=async()=>{
   const n=cur;
-  if(n.trashed){if(await ask('Excluir para sempre?','Esta nota não poderá ser recuperada.',false,'Excluir',true)){delete notes[n.id];dropSources(n);dropThumb(n.id);saveLocal();if(col)col.doc(n.id).delete().catch(()=>{});closeNote()}return}
+  if(n.trashed){if(await ask('Excluir para sempre?','Esta nota não poderá ser recuperada.',false,'Excluir',true)){delete notes[n.id];dropSources(n);dropThumb(n.id);saveLocal();emit('apagou',n.id);if(col)col.doc(n.id).delete().catch(()=>{});closeNote()}return}
   n.trashed=true;persist(n);closeNote();
   toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
 };
@@ -736,7 +739,7 @@ function leaveNote(){if(history.state&&history.state.notas){try{backAt=Date.now(
 window.addEventListener('popstate',()=>{if(!cur||(history.state&&history.state.notas))return;
   if(mode==='ink'&&Date.now()-backAt>3000){backAt=Date.now();markNote();toast('Toque em Voltar de novo para sair da nota');return}
   backAt=0;closeNote()});
-function closeNote(){stopFling();if(typeof unpin==='function')unpin();lsel=null;tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
+function closeNote(){const was=cur&&cur.id;setTimeout(()=>emit('fechou',was),0);stopFling();if(typeof unpin==='function')unpin();lsel=null;tiles.forEach(dropTile);tiles=[];layoutKey='';releaseSources(null);cur=null;setMEdit(false);setFocus(false);$('editor').style.display='none';$('blank').hidden=false;$('app').classList.remove('editing');renderList()}
 $('copyBtn').onclick=async()=>{const t=(cur.title?cur.title+'\n\n':'')+$('ed').innerText;try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}};
 
 /* ---------- ferramentas de texto ---------- */
@@ -1631,6 +1634,7 @@ $('expBtn').onclick=async()=>{
   const n=cur;if(!n||exporting)return;
   if(!n.pages.length){toast('Esta nota não tem folhas para exportar');return}
   exporting=true;$('expBtn').disabled=true;toast('Gerando PDF…');
+  while(window.NotasDriveBusy)await new Promise(r=>setTimeout(r,200));
   try{const bytes=await buildPdf(n);const s0=Object.values(n.srcs)[0];
     await saveFile(safeName(n.title||(s0&&s0.name.replace(/\.[^.]+$/,'')))+' - anotado.pdf',new Blob([bytes],{type:'application/pdf'}),'PDF anotado salvo');
   }catch(e){
@@ -1692,7 +1696,7 @@ function bakDue(){const b=lastBak(),le=lastEdit(),real=Object.values(notes).some
   $('bakBtn').classList.toggle('due',due);$('bakBtn').title=due?'Backup: faça um backup completo':'Backup'}
 async function bakInfo(){
   const b=lastBak();const d=b&&new Date(b.at),hoje=d&&d.toDateString()===new Date().toDateString();
-  let t=b?'Último backup completo: '+(hoje?'hoje às ':'')+fmt(b.at)+(lastEdit()>b.edit?', e houve mudanças depois dele.':'.'):'Você ainda não fez um backup completo.';
+  let t=b?'Último backup completo'+(b.drive?' (no Google Drive)':'')+': '+(hoje?'hoje às ':'')+fmt(b.at)+(lastEdit()>b.edit?', e houve mudanças depois dele.':'.'):'Você ainda não fez um backup completo.';
   try{const e=navigator.storage&&navigator.storage.estimate&&await navigator.storage.estimate();if(e&&e.usage)t+=' Espaço usado pelo app: '+(e.usage/1048576).toLocaleString('pt-BR',{maximumFractionDigits:e.usage<1048576*10?1:0})+' MB.'}catch(x){}
   $('bInfo').textContent=t}
 async function backupBlob(){
@@ -1738,6 +1742,9 @@ $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bakJSON());
 $('bImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 $('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeholder='Cole aqui o backup e toque de novo em Colar';t.focus()}else{try{importData(JSON.parse(t.value))}catch(e){toast('Esse texto não é um backup válido')}}};
 
+/* ---------- cópia no Google Drive (drive.js) ---------- */
+window.NotasApp={notes:()=>notes,curId:()=>cur&&cur.id,flushNow,backupBlob,buildPdf,lastEdit,bakDue,toast,ask,exporting:()=>exporting};
+
 /* ---------- início ---------- */
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const HOWTO='Role a página com dois dedos e use a pinça para o zoom. Um dedo apaga'+(IOS?'.':', e o botão lateral da S Pen também.');
@@ -1760,5 +1767,6 @@ connect();
 })();
 }
 </script>
+<script src="drive.js"></script>
 </body>
 </html>
