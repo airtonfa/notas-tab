@@ -1,6 +1,6 @@
 /* Notas — cópia automática no Google Drive.
    O app conversa direto com o Google Drive, como qualquer app: o dono toca em "Conectar ao Google Drive",
-   escolhe a conta, permite e escolhe a pasta. O acesso é só aos arquivos que o próprio app cria (drive.file).
+   escolhe a conta, permite e dá o nome da pasta (o app cria a pasta no Meu Drive; depois dá para movê-la). O acesso é só aos arquivos que o próprio app cria (drive.file).
 
    O que vai para o Drive, na pasta escolhida:
    - notas/<título> (<id>).md  texto de cada nota (título, pasta, datas e o texto digitado)
@@ -18,10 +18,9 @@ const A=window.NotasApp;
 if(!A||(window.claude&&claude.use))return; // dentro do Claude o app já sincroniza pela conta Claude
 
 // Registro do app no Google (passo único do dono). Não são senhas: o Google só aceita estes valores vindos de airtonfa.github.io.
-const GOOGLE={clientId:'',apiKey:''};
+const GOOGLE={clientId:''};
 const G=Object.assign({},GOOGLE,window.NOTAS_GOOGLE||{});
 const configured=()=>!!G.clientId;
-const appId=()=>(String(G.clientId).match(/^(\d+)-/)||[])[1]||'';
 
 const CFG='notas-drive2',PEND='notas-drive-pend',ST='notas-drive-st',TOK='notas-drive-tok',BAKPREF='notas-tab-lastbak';
 const ROOT='Notas (backup automático)',FOLDER='application/vnd.google-apps.folder';
@@ -308,19 +307,15 @@ function render(){
   const a=$('drvOpen');a.hidden=!on();if(on())a.href='https://drive.google.com/drive/folders/'+encodeURIComponent(cfg.folder.id);
 }
 
-// escolher a pasta (Google Picker); sem a chave do Picker, usa a pasta padrão
+// a pasta do backup: o app cria uma pasta no Meu Drive com o nome que a pessoa escolher.
+// Depois dá para mover ou renomear a pasta no Drive à vontade: o app guarda o id, não o caminho.
 async function pickFolder(){
-  if(!G.apiKey)return null;
-  await loadScript('https://apis.google.com/js/api.js');
-  await new Promise((res,rej)=>gapi.load('picker',{callback:res,onerror:()=>rej(err('rede','picker'))}));
-  return new Promise(res=>{
-    const P=google.picker;
-    const view=new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(FOLDER).setParent('root');
-    const b=new P.PickerBuilder().setTitle('Escolha a pasta do backup').addView(view).setOAuthToken(tok.access).setDeveloperKey(G.apiKey).setLocale('pt-BR')
-      .setCallback(d=>{const a=d[P.Response.ACTION];if(a===P.Action.PICKED){const f=d[P.Response.DOCUMENTS][0];res({id:f[P.Document.ID],name:f[P.Document.NAME]})}else if(a===P.Action.CANCEL)res(false)});
-    if(appId())b.setAppId(appId());
-    b.build().setVisible(true);
-  });
+  const q=A.ask('Pasta no Google Drive','Nome da pasta onde as notas vão ficar. Depois você pode mover ou renomear a pasta no Drive.',true,'Usar esta pasta');
+  const i=$('dI');if(i){i.value=cfg.folder&&cfg.folder.name||ROOT;setTimeout(()=>{try{i.select()}catch(e){}},40)}
+  const v=await q;
+  if(v==null||v===false)return false;
+  const name=String(v).trim()||ROOT;
+  return {id:await makeFolder(name,'root'),name};
 }
 async function useFolder(f){
   if(!f){ // pasta padrão no Meu Drive
@@ -345,8 +340,7 @@ async function connect(){
   try{ // o e-mail da conta só para mostrar qual conta está ligada
     const u=await json(API+'about?fields=user(emailAddress)');cfg.email=u.user&&u.user.emailAddress||'';saveCfg()
   }catch(e){}
-  let f=null;
-  try{f=await pickFolder()}catch(e){f=null}
+  const f=await pickFolder();
   if(f===false){render();return} // fechou sem escolher
   await useFolder(f);
   return t;
@@ -367,7 +361,7 @@ function build(){
   const busyBtn=async(b,f)=>{b.disabled=true;try{await f()}catch(e){A.toast(failMsg(e))}finally{b.disabled=false;render()}};
   $('drvSet').onclick=e=>busyBtn(e.currentTarget,connect);
   $('drvRe').onclick=e=>busyBtn(e.currentTarget,async()=>{await renew();A.toast('Drive reconectado');soon(300)});
-  $('drvPick').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!tokOk())await renew();const f=await pickFolder();if(f)await useFolder(f);else if(f===null)A.toast('Não consegui abrir a escolha de pasta')});
+  $('drvPick').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!tokOk())await renew();const f=await pickFolder();if(f)await useFolder(f)});
   $('drvNow').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!navigator.onLine){A.toast('Sem internet agora');return}
     if(!tokOk())await renew();A.toast('Enviando para o Drive…');soon(0)});
   $('drvOff').onclick=async()=>{if(await A.ask('Desconectar do Google Drive?','O que já está no Drive continua lá. As notas novas ficam só neste tablet.',false,'Desconectar',true)){
