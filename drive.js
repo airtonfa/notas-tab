@@ -1,6 +1,7 @@
 /* Notas — cópia automática no Google Drive.
    O app não tem servidor. A cópia passa por um pequeno script do Google (Apps Script) que o dono cria na própria conta:
    o app gera o código do script com uma chave secreta, o dono cola em script.google.com e publica como "App da Web".
+   A página do script tem um botão que volta para o app com o endereço dele, então ninguém precisa copiar URL.
    Depois disso o app manda as notas para esse endereço sem pedir login de novo.
 
    O que vai para o Drive, na pasta "Notas (backup automático)":
@@ -19,6 +20,7 @@ const ROOT='Notas (backup automático)';
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cfg=ld(CFG,{}),pend=ld(PEND,{md:{},pdf:{},del:{}}),st=ld(ST,{pdf:{},missing:{}});
+if(!st.big||typeof st.big!=='object')st.big={};
 ['md','pdf','del'].forEach(k=>{if(!pend[k]||typeof pend[k]!=='object'||Array.isArray(pend[k]))pend[k]={}});
 const saveCfg=()=>sv(CFG,cfg),savePend=()=>sv(PEND,pend),saveSt=()=>sv(ST,st);
 const on=()=>!!(cfg.on&&cfg.url&&cfg.chave);
@@ -29,15 +31,24 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function newKey(){const b=new Uint8Array(24);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 if(!cfg.chave){cfg.chave=newKey();saveCfg()}
 const URLRE=/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/;
+const normUrl=u=>String(u||'').trim().replace(/\/u\/\d+\/s\//,'/s/').replace(/[?#].*$/,'');
 
 // Código do Apps Script (Code.gs). A chave entra no lugar de __CHAVE__.
 const SCRIPT=`// Notas: cópia automática no Google Drive
 // Gerado pelo app Notas. A CHAVE abaixo funciona como senha do app: não compartilhe este código.
 var CHAVE = '__CHAVE__';
 var PASTA = '${ROOT}';
+var APP = '__APP__';
 
+// a página do script: um botão que volta para o app já com o endereço deste script (a chave não aparece aqui)
 function doGet() {
-  return saida_({ ok: true, app: 'notas-drive', v: 1 });
+  var volta = APP + '#drive=' + encodeURIComponent(ScriptApp.getService().getUrl());
+  return HtmlService.createHtmlOutput(
+    '<div style="font:18px/1.4 sans-serif;padding:32px 20px;text-align:center">' +
+    '<p>O script do Notas está pronto.</p>' +
+    '<p><a href="' + volta + '" target="_top" style="display:inline-block;background:#1d2024;color:#fff;' +
+    'padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:600">Ligar no Notas</a></p></div>'
+  ).setTitle('Notas').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 function doPost(e) {
@@ -49,6 +60,7 @@ function doPost(e) {
     var raiz = pasta_('', PASTA, null);
     if (d.op === 'teste') return saida_({ ok: true, v: 1, pasta: raiz.getUrl() });
     if (d.op === 'texto') return saida_({ ok: true, r: (d.arquivos || []).map(function (a) { return texto_(raiz, a); }) });
+    if (d.op === 'arquivo') return saida_(arquivo2_(raiz, d));
     if (d.op === 'inicio') return saida_(inicio_(raiz, d));
     if (d.op === 'parte') return saida_(parte_(raiz, d));
     if (d.op === 'mover') return saida_({ ok: true, r: (d.chaves || []).map(function (c) { return mover_(raiz, c); }) });
@@ -97,7 +109,19 @@ function texto_(raiz, a) {
   return f.getId();
 }
 
-// arquivos grandes (PDF, backup): envio em partes pela API do Drive, por cima do mesmo arquivo quando ele já existe
+// PDF e backup até 10 MB: chegam de uma vez; o arquivo novo entra e o anterior vai para a lixeira do Drive
+function arquivo2_(raiz, d) {
+  var a = d.arq, velho = arquivo_(a.chave);
+  var blob = Utilities.newBlob(Utilities.base64Decode(d.b64), a.tipo || 'application/octet-stream', a.nome);
+  var f = sub_(raiz, a.pasta).createFile(blob);
+  guarda_(a.chave, f.getId());
+  if (velho && velho.getId() !== f.getId()) velho.setTrashed(true);
+  if (a.chave.indexOf('backup:') === 0) podar_(sub_(raiz, 'backups'));
+  return { ok: true, fim: true, id: f.getId() };
+}
+
+// arquivos maiores: envio em partes pela API do Drive, por cima do mesmo arquivo quando ele já existe
+// (se o Google pedir, é preciso adicionar o serviço "Drive API" no script; o app avisa quando isso acontece)
 function inicio_(raiz, d) {
   var P = PropertiesService.getScriptProperties(), a = d.arq, f = arquivo_(a.chave);
   var tipo = a.tipo || 'application/octet-stream', url, meta;
@@ -168,7 +192,8 @@ function podar_(pasta) {
   });
 }
 `;
-const scriptText=()=>SCRIPT.replace('__CHAVE__',cfg.chave);
+const APPURL=new URL('./',location.href).href.split('#')[0];
+const scriptText=()=>SCRIPT.replace('__CHAVE__',cfg.chave).replace('__APP__',APPURL);
 
 /* ---------- conversa com o script ---------- */
 async function post(d,url){
@@ -182,8 +207,10 @@ async function post(d,url){
 }
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const PART=4*1024*1024; // múltiplo de 256 KB, como a API do Drive pede
+const SIMPLES=10*1024*1024; // até aqui vai de uma vez, sem precisar do serviço Drive API no script
 async function upload(chave,pasta,nome,tipo,blob){
   if(!blob.size)return null;
+  if(blob.size<=SIMPLES)return (await post({op:'arquivo',arq:{chave,pasta,nome,tipo},b64:await b64(blob)})).id;
   const ini=await post({op:'inicio',arq:{chave,pasta,nome,tipo},tamanho:blob.size});
   for(let de=0;de<blob.size;de+=PART){
     const ate=Math.min(de+PART,blob.size);
@@ -281,8 +308,12 @@ async function run(){
       try{bytes=await A.buildPdf(n);delete st.missing[pid]}
       catch(e){if(e&&e.message==='missing'){st.missing[pid]=u;delete pend.pdf[pid];savePend();saveSt()}else throw e}
       finally{window.NotasDriveBusy=false}
+      let sent=false;
       if(bytes){
-        await upload('pdf:'+pid,'pdf',baseName(n)+'.pdf','application/pdf',new Blob([bytes],{type:'application/pdf'}));
+        try{await upload('pdf:'+pid,'pdf',baseName(n)+'.pdf','application/pdf',new Blob([bytes],{type:'application/pdf'}));sent=true;delete st.big[pid]}
+        catch(e){if(e&&e.code==='drive-api'){st.big[pid]=u;delete pend.pdf[pid];savePend();saveSt()}else throw e}
+      }
+      if(sent){
         const first=!st.pdf[pid];st.pdf[pid]=u;saveSt();
         if(notes[pid]===n&&n.updated===u){delete pend.pdf[pid];savePend()}
         if(first)await sendIndex();
@@ -292,9 +323,11 @@ async function run(){
     // backup completo do dia (o mesmo arquivo do botão Backup)
     if(!more&&dailyDue()){
       const edit=A.lastEdit(),d=day(),r=await A.backupBlob();
-      await upload('backup:'+d,'backups','notas-backup-'+d+'.notas','application/octet-stream',r.blob);
-      cfg.daily={day:d,at:Date.now(),edit};
-      sv(BAKPREF,{at:Date.now(),edit,drive:true});try{A.bakDue()}catch(e){}
+      try{
+        await upload('backup:'+d,'backups','notas-backup-'+d+'.notas','application/octet-stream',r.blob);
+        cfg.daily={day:d,at:Date.now(),edit};
+        sv(BAKPREF,{at:Date.now(),edit,drive:true});try{A.bakDue()}catch(e){}
+      }catch(e){if(e&&e.code==='drive-api')cfg.daily={day:d,at:Date.now(),edit,big:r.blob.size};else throw e}
     }
     cfg.ok=Date.now();cfg.err=null;
   }catch(e){
@@ -319,10 +352,10 @@ if(on())soon(8000);
 
 /* ---------- tela ---------- */
 const BTN='border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;font-weight:600';
+const DRIVEAPI='No script, toque no + ao lado de Serviços, escolha Drive API e Adicionar. Depois toque em Enviar agora.';
 function msgErr(e){
   if(!e)return '';
-  if(e.code==='chave')return 'O script no Drive tem outra chave. Toque em Configurar e cole o script de novo.';
-  if(e.code==='drive-api')return 'Falta adicionar o serviço Drive API no script (passo 3 de Configurar).';
+  if(e.code==='chave')return 'O script no Google tem outra chave. Toque em Configurar de novo.';
   if(e.code==='resposta'||e.msg==='Failed to fetch'||/NetworkError|Load failed/.test(e.msg))return 'Não consegui falar com o script. Vou tentar de novo.';
   return 'Erro ao enviar: '+e.msg.slice(0,140);
 }
@@ -335,6 +368,8 @@ function info(){
   if(cfg.err&&(!cfg.ok||cfg.err.at>cfg.ok))parts.push(msgErr(cfg.err));
   const miss=Object.keys(st.missing).filter(id=>A.notes()[id]).length;
   if(miss)parts.push(miss===1?'1 nota ficou sem PDF porque um arquivo dela não está neste tablet.':miss+' notas ficaram sem PDF porque arquivos delas não estão neste tablet.');
+  const big=Object.keys(st.big).filter(id=>A.notes()[id]).length+(cfg.daily&&cfg.daily.big?1:0);
+  if(big)parts.push((big===1?'1 arquivo passou de 10 MB e ainda não foi.':big+' arquivos passaram de 10 MB e ainda não foram.')+' '+DRIVEAPI);
   return parts.join(' ');
 }
 function render(){
@@ -344,6 +379,21 @@ function render(){
   $('drvNow').hidden=!on();$('drvOff').hidden=!on();
   const a=$('drvOpen');const ok=on()&&/^https:\/\/drive\.google\.com\//.test(cfg.pasta||'');a.hidden=!ok;if(ok)a.href=cfg.pasta;
 }
+// liga a cópia com o endereço do script (vem do botão "Ligar no Notas" da página do script, ou colado à mão)
+async function connect(u){
+  u=normUrl(u);
+  if(!URLRE.test(u))throw Object.assign(new Error('url'),{code:'url'});
+  if(!navigator.onLine)throw Object.assign(new Error('offline'),{code:'offline'});
+  const r=await post({op:'teste'},u);
+  const first=!cfg.on||cfg.url!==u;
+  cfg.url=u;cfg.on=true;cfg.err=null;cfg.pasta=r.pasta||cfg.pasta;
+  if(first){Object.values(A.notes()).forEach(n=>{pend.md[n.id]=1;if(pdfWorth(n))pend.pdf[n.id]=1});cfg.daily=null;cfg.indexAt=0;savePend()}
+  saveCfg();render();soon(500);
+}
+const connMsg=e=>e.code==='url'?'Esse não parece o endereço do script. Ele começa com https://script.google.com/ e termina em /exec.'
+  :e.code==='offline'?'Sem internet agora. Tente de novo com a conexão ligada.'
+  :e.code==='chave'?'Esse script foi copiado de outro aparelho. Toque em Copiar e abrir o Google de novo, cole por cima e crie uma nova implantação.'
+  :'Não consegui falar com o script. Confira se a implantação está com acesso para Qualquer pessoa.';
 function build(){
   const box=$('bInfo');if(!box||$('drvBox'))return;
   const d=document.createElement('div');d.id='drvBox';
@@ -353,44 +403,38 @@ function build(){
   box.after(d);
   const s=document.createElement('div');s.className='dlg';s.id='drv';s.hidden=true;
   s.innerHTML=`<div class="box"><h3>Cópia no Google Drive</h3>
-  <p>O app passa a gravar sozinho uma cópia das notas, com a escrita à mão, os PDFs e as imagens, na pasta “${esc(ROOT)}” do seu Drive. Para isso você cria, uma vez, um pequeno script do Google na sua conta. Leva uns 5 minutos.</p>
-  <ol style="margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.45;display:grid;gap:8px">
-   <li>Toque em <b>Copiar o script</b>.<div style="margin-top:6px"><button id="drvCopy" style="${BTN}">Copiar o script</button></div></li>
-   <li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> (cria um projeto novo), apague o que estiver no editor e cole.</li>
-   <li>Na coluna da esquerda, toque no <b>+</b> ao lado de <b>Serviços</b>, escolha <b>Drive API</b> e toque em <b>Adicionar</b>.</li>
-   <li>Toque em <b>Implantar</b> › <b>Nova implantação</b>. Na engrenagem de <b>Selecionar tipo</b>, escolha <b>App da Web</b>. Deixe <b>Executar como: Eu</b> e escolha <b>Quem pode acessar: Qualquer pessoa</b>. Toque em <b>Implantar</b>.</li>
-   <li>Toque em <b>Autorizar acesso</b> e escolha a sua conta. O Google avisa que o app não foi verificado, porque o script é seu: toque em <b>Avançado</b>, depois em <b>Acessar</b> o projeto e em <b>Permitir</b>.</li>
-   <li>Copie o <b>URL do app da Web</b> (termina em /exec) e cole aqui:</li>
+  <p style="margin-bottom:14px">Uma vez só: você cria um script na sua conta Google e o app passa a copiar as notas sozinho.</p>
+  <a id="drvGo" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-weight:600;text-decoration:none;margin-bottom:14px;background:var(--ink);color:var(--bg)">Copiar e abrir o Google</a>
+  <ol style="margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.45;display:grid;gap:6px">
+   <li>Cole no lugar do que estiver lá.</li>
+   <li><b>Implantar</b> › <b>Nova implantação</b> › <b>App da Web</b>, com acesso para <b>Qualquer pessoa</b>.</li>
+   <li>Autorize: <b>Avançado</b> › <b>Acessar</b> › <b>Permitir</b>.</li>
+   <li>Abra o link do app da Web e toque em <b>Ligar no Notas</b>.</li>
   </ol>
-  <input class="tx" id="drvUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
-  <p id="drvMsg" style="font-size:14px;margin:-6px 0 12px" hidden></p>
-  <p style="font-size:13px">A chave dentro do script funciona como senha deste app: não compartilhe o script. Para trazer as notas de volta noutro aparelho, baixe o arquivo mais recente da pasta backups e use Importar arquivo de backup.</p>
-  <textarea id="drvTxt" readonly hidden style="width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font:12px/1.3 monospace;margin-bottom:12px"></textarea>
-  <div class="row"><button id="drvNo">Cancelar</button><button id="drvOk" class="pri" style="padding:0 14px;font-weight:600">Testar e ligar</button></div></div>`;
+  <textarea id="drvTxt" readonly hidden style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font:12px/1.3 monospace;margin-bottom:12px"></textarea>
+  <div id="drvMan" hidden><input class="tx" id="drvUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
+  <p id="drvMsg" style="font-size:14px;margin:0 0 12px" hidden></p>
+  <div class="row"><button id="drvHand" style="margin-right:auto">Colar endereço</button><button id="drvNo">Fechar</button><button id="drvOk" class="pri" style="padding:0 14px;font-weight:600" hidden>Ligar</button></div></div>`;
   document.body.appendChild(s);
-  $('drvSet').onclick=()=>{$('drvUrl').value=cfg.url||'';$('drvMsg').hidden=true;$('drvTxt').hidden=true;$('bak').hidden=true;s.hidden=false};
+  const showHand=v=>{$('drvMan').hidden=!v;$('drvOk').hidden=!v;$('drvHand').hidden=v};
+  $('drvSet').onclick=()=>{$('drvUrl').value=cfg.url||'';$('drvMsg').hidden=true;$('drvTxt').hidden=true;showHand(false);$('bak').hidden=true;s.hidden=false};
   $('drvNo').onclick=()=>{s.hidden=true};
-  $('drvCopy').onclick=async()=>{const t=scriptText();
-    try{await navigator.clipboard.writeText(t);A.toast('Script copiado. Agora cole em script.google.com')}
-    catch(e){const x=$('drvTxt');x.value=t;x.hidden=false;x.focus();x.select();A.toast('Selecione o texto abaixo e copie')}};
+  $('drvHand').onclick=()=>{showHand(true);$('drvUrl').focus()};
+  // copia o script e abre o Google numa aba nova (o link faz a abertura; a cópia começa antes, com a tela ainda em foco)
+  $('drvGo').onclick=e=>{const t=scriptText();
+    if(!navigator.clipboard){e.preventDefault();fallback(t);return}
+    navigator.clipboard.writeText(t).then(()=>A.toast('Script copiado. Cole no editor do Google.'),()=>fallback(t))};
+  function fallback(t){const x=$('drvTxt');x.value=t;x.hidden=false;x.focus();x.select();A.toast('Não consegui copiar sozinho: selecione o texto e copie')}
   $('drvOk').onclick=async()=>{
-    const u=$('drvUrl').value.trim(),m=$('drvMsg');m.hidden=false;
-    if(!URLRE.test(u)){m.textContent='Esse não parece o URL do app da Web. Ele começa com https://script.google.com/ e termina em /exec.';return}
-    if(!navigator.onLine){m.textContent='Sem internet agora. Tente de novo com a conexão ligada.';return}
-    m.textContent='Testando…';$('drvOk').disabled=true;
-    try{
-      const r=await post({op:'teste'},u);
-      const first=!cfg.on||cfg.url!==u;
-      cfg.url=u;cfg.on=true;cfg.err=null;cfg.pasta=r.pasta||cfg.pasta;
-      if(first){Object.values(A.notes()).forEach(n=>{pend.md[n.id]=1;if(pdfWorth(n))pend.pdf[n.id]=1});cfg.daily=null;cfg.indexAt=0;savePend()}
-      saveCfg();s.hidden=true;A.toast('Cópia no Drive ligada. Enviando as notas…');render();soon(500);
-    }catch(e){
-      m.textContent=e.code==='chave'?'O script respondeu, mas com outra chave. Copie o script de novo, cole por cima e publique uma nova versão (Implantar › Gerenciar implantações › editar › Nova versão).'
-        :e.code==='drive-api'?'Falta o serviço Drive API (passo 3).'
-        :'Não consegui falar com o script. Confira o URL e se a implantação está como “Qualquer pessoa”.';
-    }finally{$('drvOk').disabled=false}
+    const m=$('drvMsg');m.hidden=false;m.textContent='Testando…';$('drvOk').disabled=true;
+    try{await connect($('drvUrl').value);s.hidden=true;A.toast('Cópia no Drive ligada. Enviando as notas…')}
+    catch(e){m.textContent=connMsg(e)}
+    finally{$('drvOk').disabled=false}
   };
-  $('drvNow').onclick=()=>{if(!navigator.onLine){A.toast('Sem internet agora');return}A.toast('Enviando para o Drive…');soon(0)};
+  $('drvNow').onclick=()=>{if(!navigator.onLine){A.toast('Sem internet agora');return}
+    Object.keys(st.big).forEach(id=>{if(A.notes()[id])pend.pdf[id]=1});st.big={};saveSt();savePend();
+    if(cfg.daily&&cfg.daily.big)cfg.daily=null;saveCfg();
+    A.toast('Enviando para o Drive…');soon(0)};
   $('drvOff').onclick=async()=>{if(await A.ask('Desligar a cópia no Drive?','O que já está no Drive continua lá. As notas novas ficam só neste tablet.',false,'Desligar',true)){cfg.on=false;saveCfg();render()}};
   // o diálogo de backup mostra a situação do Drive sempre que abre
   new MutationObserver(()=>{if(!$('bak').hidden)render()}).observe($('bak'),{attributes:true,attributeFilter:['hidden']});
@@ -398,10 +442,22 @@ function build(){
 }
 build();
 
+// volta da página do script: #drive=<endereço>
+async function fromHash(){
+  const h=location.hash;if(!h.startsWith('#drive='))return;
+  let u='';try{u=decodeURIComponent(h.slice(7))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  A.toast('Ligando a cópia no Drive…');
+  try{await connect(u);A.toast('Cópia no Drive ligada. Enviando as notas…')}
+  catch(e){$('drvSet').click();$('drvUrl').value=normUrl(u);$('drvMan').hidden=false;$('drvOk').hidden=false;$('drvHand').hidden=true;const m=$('drvMsg');m.hidden=false;m.textContent=connMsg(e)}
+}
+addEventListener('hashchange',fromHash);
+fromHash();
+
 // aviso se faz tempo que não consegue enviar
 if(on()&&cfg.err&&cfg.ok&&Date.now()-cfg.ok>2*864e5&&ld('notas-drive-warn',0)!==day()){
   sv('notas-drive-warn',day());setTimeout(()=>A.toast('Faz alguns dias que não consigo gravar no Drive. Veja em Backup.'),4000)}
 
 // para testes
-window.NotasDrive={run,soon,html2md,mdText,indexText,scriptText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName};
+window.NotasDrive={run,soon,connect,normUrl,html2md,mdText,indexText,scriptText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName};
 })();
