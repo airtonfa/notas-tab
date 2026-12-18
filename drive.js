@@ -18,7 +18,7 @@ const A=window.NotasApp;
 if(!A||(window.claude&&claude.use))return; // dentro do Claude o app já sincroniza pela conta Claude
 
 // Registro do app no Google (passo único do dono). Não são senhas: o Google só aceita estes valores vindos de airtonfa.github.io.
-const GOOGLE={clientId:''};
+const GOOGLE={clientId:'680368973560-hc717bhcajekehg7eo3ptm8dqsqd4iou.apps.googleusercontent.com'};
 const G=Object.assign({},GOOGLE,window.NOTAS_GOOGLE||{});
 const configured=()=>!!G.clientId;
 
