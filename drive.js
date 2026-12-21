@@ -12,7 +12,11 @@
    Quando: até 2 minutos depois de uma mudança, ao fechar a nota e ao sair do app. Sem internet, espera e envia depois.
 
    O Google só deixa um site guardar o acesso por cerca de 1 hora. Quando vence, o app pede de novo no próximo toque
-   fora da área de escrita (a janela do Google aparece e some sozinha). Se não der, mostra "Reconectar" no Backup. */
+   fora da área de escrita (a janela do Google aparece e some sozinha). Se não der, mostra "Reconectar" no Backup.
+   No tablet (app instalado em tela cheia, Android) a janela do Google não consegue voltar para o app. Lá o app vai
+   até a página do Google e volta (sem janela): ao conectar, ao tocar em Reconectar e, sozinho, ao abrir o app
+   quando o acesso venceu (se o Google pedir a pessoa, fica o botão Reconectar).
+   O estado aparece sempre: na linha "Salvo neste aparelho · Drive …" da tela inicial e no Backup. */
 (()=>{
 const A=window.NotasApp;
 if(!A||(window.claude&&claude.use))return; // dentro do Claude o app já sincroniza pela conta Claude
@@ -42,22 +46,53 @@ function loadScript(src){
   return loaded[src];
 }
 const tokOk=()=>!!(tok&&tok.access&&tok.exp-60000>Date.now());
+const SCOPE='https://www.googleapis.com/auth/drive.file';
 let client=null,waiting=null;
 async function askToken(first){
   if(!navigator.onLine)throw err('offline');
   await loadScript('https://accounts.google.com/gsi/client');
-  if(!client)client=google.accounts.oauth2.initTokenClient({client_id:G.clientId,scope:'https://www.googleapis.com/auth/drive.file',
+  if(!client)client=google.accounts.oauth2.initTokenClient({client_id:G.clientId,scope:SCOPE,
     callback:r=>{const w=waiting;waiting=null;if(!w)return;
       if(r&&r.access_token){tok={access:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};sv(TOK,tok);w.res(tok)}
       else w.rej(err('auth',r&&r.error||'negado'))},
     error_callback:e=>{const w=waiting;waiting=null;if(w)w.rej(err('auth',e&&e.type||'fechado'))}});
   return new Promise((res,rej)=>{
     if(waiting)waiting.rej(err('auth','substituído'));
-    waiting={res,rej};
+    const tm=setTimeout(()=>{if(waiting&&waiting.own===res){waiting=null;rej(err('auth','sem resposta'))}},3*60000); // a janela não voltou
+    waiting={own:res,res:v=>{clearTimeout(tm);res(v)},rej:e=>{clearTimeout(tm);rej(e)}};
     const o={prompt:first?'select_account':''};if(cfg.email&&!first)o.login_hint=cfg.email;
     client.requestAccessToken(o);
   });
 }
+/* ---------- ida e volta pela página do Google (tablet / app instalado) ---------- */
+const mm=q=>{try{return !!matchMedia(q).matches}catch(e){return false}};
+const viaPage=()=>!!G.redirect||/Android/i.test(navigator.userAgent||'')||mm('(display-mode: fullscreen)')||mm('(display-mode: standalone)');
+const RD='notas-drive-volta',BACK=new URL('./',location.href).href; // https://airtonfa.github.io/notas-tab/
+async function goGoogle(kind){ // connect: escolhe a conta | reconnect: com a pessoa | renew: sozinho, sem tela
+  if(!navigator.onLine)throw err('offline');
+  const a=new Uint8Array(16);crypto.getRandomValues(a);
+  const state=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
+  sv(RD,{state,kind,at:Date.now()});
+  cfg.autoAt=Date.now();saveCfg();
+  try{await A.flushNow()}catch(e){}
+  const p=new URLSearchParams({client_id:G.clientId,redirect_uri:BACK,response_type:'token',scope:SCOPE,include_granted_scopes:'true',state});
+  if(kind==='connect')p.set('prompt','select_account');
+  else{if(kind==='renew')p.set('prompt','none');if(cfg.email)p.set('login_hint',cfg.email)}
+  (G.go||(u=>location.assign(u)))('https://accounts.google.com/o/oauth2/v2/auth?'+p.toString());
+  return new Promise(()=>{}); // a página sai daqui e volta pelo endereço do app
+}
+function takeReturn(){
+  const h=location.hash||'';if(!/^#(.*&)?(access_token|error)=/.test(h))return null;
+  const q=new URLSearchParams(h.slice(1));
+  try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){} // o acesso não fica no endereço
+  const r=ld(RD,null);sv(RD,null);
+  if(!r||!r.state||q.get('state')!==r.state)return {kind:r&&r.kind||'connect',error:'state'};
+  const t=q.get('access_token');
+  if(t){tok={access:t,exp:Date.now()+(+q.get('expires_in')||3600)*1000};sv(TOK,tok);return {kind:r.kind,ok:true}}
+  return {kind:r.kind,error:q.get('error')||'erro'};
+}
+function noteFail(e){cfg.connErr={at:Date.now(),code:e&&e.code||'',msg:String(e&&e.message||e||'')};saveCfg()}
+
 // sem toque da pessoa não dá para abrir a janela do Google: marca e espera o próximo toque
 async function token(){
   if(tokOk())return tok.access;
@@ -67,6 +102,7 @@ async function token(){
 let lastTry=0;
 async function renew(){
   lastTry=Date.now();
+  if(viaPage())return goGoogle('reconnect');
   await askToken(false);
   cfg.needAuth=false;saveCfg();render();
 }
@@ -262,15 +298,24 @@ async function sendIndex(){
 addEventListener('notas:mudou',e=>{const id=e.detail;if(!id)return;pend.md[id]=1;pend.pdf[id]=1;savePend();soon(120000)});
 addEventListener('notas:apagou',e=>{const id=e.detail;if(!id)return;delete pend.md[id];delete pend.pdf[id];pend.del[id]=1;savePend();soon(5000)});
 addEventListener('notas:fechou',()=>soon(3000));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)soon(0);else soon(5000)});
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();soon(0)}else{soon(5000);if(hiddenAt&&Date.now()-hiddenAt>5*60000)setTimeout(autoRenew,300)}});
 addEventListener('online',()=>soon(2000));
 addEventListener('offline',()=>render());
 setInterval(()=>{if(hasWork())soon(0)},10*60000);
-if(on()){soon(8000);loadScript('https://accounts.google.com/gsi/client').catch(()=>{})} // já carregado, para a janela do Google abrir no próximo toque
+if(on()&&!viaPage()){soon(8000);loadScript('https://accounts.google.com/gsi/client').catch(()=>{})} // já carregado, para a janela do Google abrir no próximo toque
+else if(on())soon(8000);
+// no tablet: ao abrir o app com o acesso vencido, vai ao Google e volta sozinho (sem tela, se o Google deixar)
+function autoRenew(){
+  if(!viaPage()||!on()||tokOk()||!navigator.onLine||!hasWork())return;
+  if(cfg.autoFail&&Date.now()-cfg.autoFail<6*36e5)return; // o Google pediu a pessoa: espera o Reconectar
+  if(cfg.autoAt&&Date.now()-cfg.autoAt<10*60000)return;
+  goGoogle('renew').catch(()=>{});
+}
 // acesso vencido: renova no próximo toque de dedo fora da área de escrita (nunca com a caneta, nunca no meio da escrita)
 const WRITING='.page,#sheetw,#ed,canvas,.tink';
 document.addEventListener('pointerup',e=>{
-  if(!on()||tokOk()||e.pointerType==='pen'||!navigator.onLine)return;
+  if(!on()||tokOk()||viaPage()||e.pointerType==='pen'||!navigator.onLine)return;
   if(e.target&&e.target.closest&&e.target.closest(WRITING+',#drv,#bak'))return;
   if(!hasWork()||Date.now()-lastTry<10*60000)return;
   renew().then(()=>soon(300),()=>render());
@@ -283,21 +328,51 @@ function msgErr(e){
   if(e.code==='rede')return 'Não consegui falar com o Google. Vou tentar de novo.';
   return 'Erro ao enviar: '+String(e.msg||'').slice(0,140);
 }
+function whyConn(c){
+  const m=String(c.msg||c.code||'');
+  if(c.code==='offline')return 'estava sem internet';
+  if(/popup_failed_to_open/.test(m))return 'a janela do Google não abriu';
+  if(/popup_closed|fechado/.test(m))return 'a janela do Google foi fechada antes de terminar';
+  if(/access_denied|negado/.test(m))return 'o acesso não foi permitido no Google';
+  if(/sem resposta/.test(m))return 'o Google não respondeu de volta';
+  if(/state/.test(m))return 'a volta do Google não foi reconhecida';
+  if(c.code==='rede')return 'não consegui falar com o Google';
+  return 'o Google respondeu "'+m.slice(0,60)+'"';
+}
+const quando=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return day(t)===day()?'hoje às '+h:day(t)===day(Date.now()-864e5)?'ontem às '+h:dt(t)};
 function info(){
   if(!configured())return 'Ainda não disponível neste app.';
-  if(!on())return 'Desligada. As notas ficam só neste tablet, a não ser que você salve um backup.';
-  const p=pendingCount(),parts=[];
-  parts.push('Pasta: '+(cfg.folder.name||ROOT)+(cfg.email?' ('+cfg.email+')':'')+'.');
-  parts.push(cfg.ok?'Último envio: '+dt(cfg.ok)+'.':'Ainda não enviou nada.');
+  if(!on()){
+    let t='Desligada. As notas ficam só neste tablet, a não ser que você salve um backup.';
+    const c=cfg.connErr,tr=cfg.connTry||0;
+    if(c&&c.at>=tr)t+=' A última tentativa de conectar ('+quando(c.at)+') não deu certo: '+whyConn(c)+'. Toque em Conectar para tentar de novo.';
+    else if(tr&&Date.now()-tr>3*60000)t+=' A última tentativa de conectar ('+quando(tr)+') não terminou. Toque em Conectar para tentar de novo.';
+    return t;
+  }
+  const p=pendingCount(),parts=['Ligada.'];
+  if(cfg.email)parts.push('Conta: '+cfg.email+'.');
+  parts.push('Pasta: '+(cfg.folder.name||ROOT)+'.');
+  parts.push(cfg.ok?'Última cópia: '+quando(cfg.ok)+'.':'Ainda não enviou nada.');
   if(p)parts.push(p===1?'1 nota esperando para ir.':p+' notas esperando para ir.');
   if(!navigator.onLine)parts.push('Sem internet agora: envia quando a conexão voltar.');
-  else if(!tokOk()&&cfg.needAuth&&hasWork())parts.push('O acesso ao Drive venceu: toque em Reconectar.');
+  else if(!tokOk()&&cfg.needAuth&&hasWork())parts.push(viaPage()?'O acesso ao Drive venceu: toque em Reconectar (o app vai ao Google e volta).':'O acesso ao Drive venceu: toque em Reconectar.');
   if(cfg.err&&(!cfg.ok||cfg.err.at>cfg.ok))parts.push(msgErr(cfg.err));
   const miss=Object.keys(st.missing).filter(id=>A.notes()[id]).length;
   if(miss)parts.push(miss===1?'1 nota ficou sem PDF porque um arquivo dela não está neste tablet.':miss+' notas ficaram sem PDF porque arquivos delas não estão neste tablet.');
   return parts.join(' ');
 }
+function syncLine(){
+  const s=$('sync');if(!s||!configured())return;
+  let x=$('drvSync');if(!x){x=document.createElement('span');x.id='drvSync';s.appendChild(x)}
+  x.textContent=!on()?'· Drive desligado'
+    :cfg.err&&(!cfg.ok||cfg.err.at>cfg.ok)?'· Drive com erro (veja em Backup)'
+    :!tokOk()&&cfg.needAuth&&hasWork()?'· Drive: toque em Reconectar no Backup'
+    :pendingCount()&&!cfg.ok?'· Drive: enviando…'
+    :cfg.ok?'· Drive: cópia '+quando(cfg.ok):'· Drive ligado';
+}
 function render(){
+  syncLine();
   const i=$('drvInfo');if(!i)return;
   i.textContent=info();
   const ok=configured();
@@ -336,14 +411,30 @@ async function useFolder(f){
 const failMsg=e=>e&&e.code==='offline'?'Sem internet agora. Tente de novo com a conexão ligada.'
   :e&&e.code==='auth'?'O Google não deu acesso. Tente de novo.':'Não consegui falar com o Google. Tente de novo.';
 async function connect(){
-  const t=await askToken(true);
+  cfg.connTry=Date.now();saveCfg();
+  if(viaPage())return goGoogle('connect');
+  await askToken(true);
+  await finishConnect();
+}
+async function finishConnect(){
+  cfg.connErr=null;saveCfg();
   try{ // o e-mail da conta só para mostrar qual conta está ligada
     const u=await json(API+'about?fields=user(emailAddress)');cfg.email=u.user&&u.user.emailAddress||'';saveCfg()
   }catch(e){}
   const f=await pickFolder();
-  if(f===false){render();return} // fechou sem escolher
+  if(f===false){cfg.connTry=0;saveCfg();render();A.toast('Cópia no Drive não foi ligada: faltou o nome da pasta');return} // fechou sem escolher
   await useFolder(f);
-  return t;
+}
+// voltou da página do Google
+async function afterReturn(b){
+  if(b.ok){
+    lastTry=Date.now();cfg.needAuth=false;cfg.autoFail=0;saveCfg();
+    if(b.kind==='connect'||!on())await finishConnect();
+    else{render();if(b.kind!=='renew')A.toast('Drive reconectado');soon(300)}
+    return;
+  }
+  if(b.kind==='renew'){cfg.autoFail=Date.now();cfg.needAuth=true;saveCfg();render();return} // o Google quer a pessoa: fica o Reconectar
+  const e=err(b.error==='state'?'auth':'auth',b.error);noteFail(e);render();A.toast('Não conectou ao Drive: '+whyConn(cfg.connErr)+'. Veja em Backup.');
 }
 function build(){
   const box=$('bInfo');if(!box||$('drvBox'))return;
@@ -359,25 +450,30 @@ function build(){
    <button id="drvOff" style="${BTN}" hidden>Desconectar</button></div>`;
   box.after(d);
   const busyBtn=async(b,f)=>{b.disabled=true;try{await f()}catch(e){A.toast(failMsg(e))}finally{b.disabled=false;render()}};
-  $('drvSet').onclick=e=>busyBtn(e.currentTarget,connect);
+  if(viaPage())$('drvRe').textContent='Reconectar';
+  $('drvSet').onclick=e=>busyBtn(e.currentTarget,async()=>{try{await connect()}catch(x){noteFail(x);throw x}});
   $('drvRe').onclick=e=>busyBtn(e.currentTarget,async()=>{await renew();A.toast('Drive reconectado');soon(300)});
   $('drvPick').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!tokOk())await renew();const f=await pickFolder();if(f)await useFolder(f)});
   $('drvNow').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!navigator.onLine){A.toast('Sem internet agora');return}
     if(!tokOk())await renew();A.toast('Enviando para o Drive…');soon(0)});
   $('drvOff').onclick=async()=>{if(await A.ask('Desconectar do Google Drive?','O que já está no Drive continua lá. As notas novas ficam só neste tablet.',false,'Desconectar',true)){
     cfg.on=false;cfg.needAuth=false;saveCfg();
-    try{if(tok&&window.google&&google.accounts)google.accounts.oauth2.revoke(tok.access,()=>{})}catch(e){}
+    try{if(tok&&window.google&&google.accounts)google.accounts.oauth2.revoke(tok.access,()=>{});
+      else if(tok)fetch('https://oauth2.googleapis.com/revoke',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'token='+encodeURIComponent(tok.access)}).catch(()=>{})}catch(e){}
     tok=null;sv(TOK,null);render()}};
   // o diálogo de backup mostra a situação do Drive sempre que abre
-  new MutationObserver(()=>{if(!$('bak').hidden)render()}).observe($('bak'),{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!$('bak').hidden){render();if(configured()&&!viaPage())loadScript('https://accounts.google.com/gsi/client').catch(()=>{})}}).observe($('bak'),{attributes:true,attributeFilter:['hidden']});
   render();
 }
 build();
+const back=configured()?takeReturn():null;
+if(back)setTimeout(()=>afterReturn(back).catch(e=>{noteFail(e);render();A.toast(failMsg(e))}),300);
+else setTimeout(autoRenew,400);
 
 // aviso se faz tempo que não consegue enviar
 if(on()&&cfg.ok&&Date.now()-cfg.ok>2*864e5&&hasWork()&&ld('notas-drive-warn',0)!==day()){
   sv('notas-drive-warn',day());setTimeout(()=>A.toast(cfg.needAuth?'O acesso ao Drive venceu. Toque em qualquer lugar fora da folha ou veja em Backup.':'Faz alguns dias que não consigo gravar no Drive. Veja em Backup.'),4000)}
 
 // para testes
-window.NotasDrive={run,soon,html2md,mdText,indexText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName,tokOk,prune,expire:()=>{if(tok)tok.exp=0}};
+window.NotasDrive={run,soon,viaPage,html2md,mdText,indexText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName,tokOk,prune,expire:()=>{if(tok)tok.exp=0}};
 })();
