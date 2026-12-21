@@ -3,11 +3,14 @@
    escolhe a conta, permite e dá o nome da pasta (o app cria a pasta no Meu Drive; depois dá para movê-la). O acesso é só aos arquivos que o próprio app cria (drive.file).
 
    O que vai para o Drive, na pasta escolhida:
-   - notas/<título> (<id>).md  texto de cada nota (título, pasta, datas e o texto digitado)
-   - pdf/<título> (<id>).pdf   cada nota em PDF, com a escrita à mão, os PDFs e as imagens
+   - notas/<pasta do app>/<título> (<id>).md   texto de cada nota (título, pasta, datas e o texto digitado)
+   - notas/<pasta do app>/<título> (<id>).pdf  a mesma nota em PDF, com a escrita à mão, os PDFs e as imagens
+     As pastas do app viram subpastas de notas/ (nota sem pasta fica direto em notas/). Mover a nota de pasta no app
+     move os arquivos no Drive; renomear a pasta renomeia a do Drive; pasta apagada no app (que fica vazia) vai para a
+     lixeira do Drive. Antes os PDFs ficavam em pdf/: eles passam para junto do .md e a pasta pdf/ vazia vai para a lixeira.
    - backups/notas-backup-AAAA-MM-DD.notas   backup completo (o mesmo do botão Backup), um por dia;
                                               guarda os dos últimos 14 dias e um por semana até 4 meses
-   - apagadas/   notas excluídas para sempre no app (nada é apagado do Drive)
+   - apagadas/   notas excluídas para sempre no app (nada é apagado do Drive). Nota na lixeira do app continua na pasta dela.
    - _indice.json  lista das notas, com os nomes dos arquivos
    Quando: até 2 minutos depois de uma mudança, ao fechar a nota e ao sair do app. Sem internet, espera e envia depois.
 
@@ -32,8 +35,10 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cfg=ld(CFG,{}),pend=ld(PEND,{md:{},pdf:{},del:{}}),st=ld(ST,{pdf:{},missing:{}}),tok=ld(TOK,null);
 ['md','pdf','del'].forEach(k=>{if(!pend[k]||typeof pend[k]!=='object'||Array.isArray(pend[k]))pend[k]={}});
+if(!Array.isArray(pend.ren))pend.ren=[]; // pastas renomeadas no app, esperando para renomear no Drive
 if(!st.missing)st.missing={};if(!st.pdf)st.pdf={};
 if(!cfg.ids||typeof cfg.ids!=='object')cfg.ids={};
+if(!cfg.loc||typeof cfg.loc!=='object')cfg.loc={}; // em que subpasta está cada arquivo de nota (md:/pdf:<id>)
 const saveCfg=()=>sv(CFG,cfg),savePend=()=>sv(PEND,pend),saveSt=()=>sv(ST,st);
 const on=()=>!!(configured()&&cfg.on&&cfg.folder&&cfg.folder.id);
 const $=s=>document.getElementById(s);
@@ -126,13 +131,31 @@ const meta=(id,fields)=>json(API+'files/'+id+'?fields='+(fields||'id,trashed'));
 async function makeFolder(name,parent){
   return (await json(API+'files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:FOLDER,parents:[parent]})})).id;
 }
-// subpasta dentro da pasta escolhida; o id fica guardado, então renomear no Drive não quebra nada
-async function sub(name){
-  if(!name)return cfg.folder.id;
-  const k='dir:'+name;let id=cfg.ids[k];
-  if(id){try{const m=await meta(id);if(m.trashed)id=null}catch(e){if(e.code==='404')id=null;else throw e}}
-  if(!id){id=await makeFolder(name,cfg.folder.id);cfg.ids[k]=id;saveCfg()}
-  return id;
+// subpasta dentro da pasta escolhida, em níveis ('notas/Trabalho'); o id fica guardado, então renomear no Drive não quebra nada
+const seen=new Set(); // pastas já conferidas neste envio
+async function sub(path){
+  if(!path)return cfg.folder.id;
+  const parts=path.split('/');let parent=cfg.folder.id,k='dir:';
+  for(let i=0;i<parts.length;i++){
+    k+=(i?'/':'')+parts[i];let id=cfg.ids[k];
+    if(id&&!seen.has(id)){try{const m=await meta(id);if(m.trashed)id=null}catch(e){if(e.code==='404')id=null;else throw e}}
+    if(!id){id=await makeFolder(parts[i],parent);cfg.ids[k]=id;saveCfg()}
+    seen.add(id);parent=id;
+  }
+  return parent;
+}
+// onde fica cada arquivo de nota: os antigos (de antes das pastas) estão em notas/ e pdf/
+const defLoc=k=>k.startsWith('md:')?'notas':k.startsWith('pdf:')?'pdf':null;
+const locOf=k=>cfg.loc[k]||defLoc(k);
+// muda o arquivo de pasta no Drive (sem reenviar); false se o arquivo sumiu do Drive (aí ele é criado de novo)
+async function moveTo(key,path){
+  const id=cfg.ids[key];if(!id)return false;
+  let m;try{m=await meta(id,'id,parents,trashed')}catch(e){if(e.code!=='404')throw e;m=null}
+  if(!m||m.trashed){delete cfg.ids[key];delete cfg.loc[key];saveCfg();return false}
+  const np=await sub(path),ps=m.parents||[],old=ps.filter(p=>p!==np);
+  if(!ps.includes(np)||old.length)
+    await json(API+'files/'+id+'?addParents='+np+(old.length?'&removeParents='+old.join(','):'')+'&fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(defLoc(key))cfg.loc[key]=path;saveCfg();return true;
 }
 // grava um arquivo por cima do mesmo (pelo id guardado) ou cria um novo
 async function put(key,pasta,nome,tipo,body){
@@ -140,6 +163,7 @@ async function put(key,pasta,nome,tipo,body){
   let id=cfg.ids[key];
   for(let i=0;i<2;i++){
     try{
+      if(id&&defLoc(key)&&locOf(key)!==pasta){await moveTo(key,pasta);id=cfg.ids[key]} // a nota mudou de pasta
       const parent=id?null:await sub(pasta);
       const m=id?{name:nome}:{name:nome,mimeType:tipo,parents:[parent]};
       let r;
@@ -152,17 +176,40 @@ async function put(key,pasta,nome,tipo,body){
         const loc=s.headers.get('Location');if(!loc)throw err('http','sem endereço de envio');
         r=await json(loc,{method:'PUT',headers:{'Content-Type':tipo},body:blob});
       }
-      if(!id||r.id!==id){cfg.ids[key]=r.id;saveCfg()}
+      if(!id||r.id!==id){cfg.ids[key]=r.id;if(defLoc(key))cfg.loc[key]=pasta;saveCfg()}
       return r.id;
-    }catch(e){if(e.code==='404'&&id){delete cfg.ids[key];id=null;saveCfg();continue}throw e} // apagado no Drive: cria de novo
+    }catch(e){if(e.code==='404'&&id){delete cfg.ids[key];delete cfg.loc[key];id=null;saveCfg();continue}throw e} // apagado no Drive: cria de novo
   }
 }
 // nota excluída para sempre: os arquivos vão para "apagadas"
-async function moveAway(key,pasta){
-  const id=cfg.ids[key];if(!id)return;
-  try{await json(API+'files/'+id+'?addParents='+await sub('apagadas')+'&removeParents='+await sub(pasta)+'&fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'})}
-  catch(e){if(e.code!=='404')throw e}
-  delete cfg.ids[key];saveCfg();
+async function moveAway(key){
+  if(!cfg.ids[key])return;
+  await moveTo(key,'apagadas');
+  delete cfg.ids[key];delete cfg.loc[key];saveCfg();
+}
+// pasta renomeada no app: renomeia a mesma pasta no Drive (se já existe uma com o nome novo, as notas mudam para ela)
+async function renameDir(de,para){
+  const a='notas/'+fname(de),b='notas/'+fname(para);if(a===b)return;
+  const id=cfg.ids['dir:'+a];if(!id||cfg.ids['dir:'+b])return;
+  try{await json(API+'files/'+id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fname(para)})})}
+  catch(e){if(e.code==='404'){delete cfg.ids['dir:'+a];saveCfg();return}throw e}
+  cfg.ids['dir:'+b]=id;delete cfg.ids['dir:'+a];
+  Object.keys(cfg.loc).forEach(k=>{if(cfg.loc[k]===a)cfg.loc[k]=b});saveCfg();
+}
+// pastas do Drive que não existem mais no app (e a antiga pdf/): quando não têm mais nada, vão para a lixeira do Drive
+async function dropDirs(want){
+  for(const k of Object.keys(cfg.ids)){
+    const m=/^dir:(pdf|notas\/([^/]+))$/.exec(k);if(!m||(m[2]&&want.has(m[2])))continue;
+    const path=k.slice(4);
+    if(Object.keys(cfg.ids).some(x=>defLoc(x)&&locOf(x)===path))continue; // ainda tem nota lá
+    const id=cfg.ids[k];
+    const r=await json(API+'files?q='+encodeURIComponent("'"+id+"' in parents and trashed=false")+'&fields=files(id)&pageSize=1');
+    if(!(r.files||[]).length){
+      try{await json(API+'files/'+id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
+      catch(e){if(e.code!=='404')throw e}
+    }
+    delete cfg.ids[k];saveCfg(); // com algo dentro (posto por você no Drive): a pasta fica lá, o app só deixa de usar
+  }
 }
 // backups: guarda todos os dos últimos 14 dias e o último de cada semana até 120 dias; os outros vão para a lixeira do Drive
 async function prune(){
@@ -178,6 +225,9 @@ async function prune(){
 /* ---------- o que vai para o Drive ---------- */
 const safe=s=>(s||'').replace(/[^\p{L}\p{N} ._,()-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80);
 const baseName=n=>(safe(n.title)||'Sem título')+' ('+n.id+')';
+const fname=x=>safe(x)||'Pasta';
+const dirOf=n=>'notas'+(n.folder?'/'+fname(n.folder):''); // a pasta da nota no Drive
+const appFolders=()=>new Set(((A.folders&&A.folders())||[]).map(fname));
 const dt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const day=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const inkPages=n=>(n.pages||[]).filter(p=>p.ink&&p.ink.length).length;
@@ -210,7 +260,7 @@ function mdText(n){
   L.push('- Criada: '+dt(n.created),'- Editada: '+dt(n.updated));
   const np=(n.pages||[]).length;
   if(np){const ip=inkPages(n);L.push('- Folhas: '+np+(ip?' ('+ip+' com escrita à mão)':''));
-    if(pdfWorth(n))L.push('- Versão com a escrita à mão: pdf/'+baseName(n)+'.pdf')}
+    if(pdfWorth(n))L.push('- Versão com a escrita à mão: '+baseName(n)+'.pdf (nesta mesma pasta)')}
   if(srcs.length)L.push('- Arquivos: '+srcs.join(', '));
   const body=html2md(n.html)||(n.txt||'');
   if(body)L.push('','---','',body);
@@ -219,17 +269,17 @@ function mdText(n){
 function indexText(){
   const notes=Object.values(A.notes()).sort((a,b)=>(b.updated||0)-(a.updated||0));
   return JSON.stringify({app:'notas-tab',atualizado:new Date().toISOString(),
-    leiaMe:'Cada nota tem um .md em notas/ (texto) e, quando tem escrita à mão, PDF ou imagem, um .pdf em pdf/. O backup completo, que o app importa de volta, fica em backups/.',
+    leiaMe:'Cada nota tem um .md (texto) em notas/, dentro da subpasta com o nome da pasta dela no app, e, quando tem escrita à mão, PDF ou imagem, um .pdf ao lado. O backup completo, que o app importa de volta, fica em backups/.',
     notas:notes.map(n=>({id:n.id,titulo:n.title||'',pasta:n.folder||'',criada:n.created?new Date(n.created).toISOString():null,editada:n.updated?new Date(n.updated).toISOString():null,
-      lixeira:!!n.trashed,folhas:(n.pages||[]).length,folhasComEscrita:inkPages(n),texto:'notas/'+baseName(n)+'.md',
-      pdf:st.pdf[n.id]&&pdfWorth(n)?'pdf/'+baseName(n)+'.pdf':null,arquivos:Object.values(n.srcs||{}).map(s=>s&&s.name).filter(Boolean)}))},null,1);
+      lixeira:!!n.trashed,folhas:(n.pages||[]).length,folhasComEscrita:inkPages(n),texto:dirOf(n)+'/'+baseName(n)+'.md',
+      pdf:st.pdf[n.id]&&pdfWorth(n)?dirOf(n)+'/'+baseName(n)+'.pdf':null,arquivos:Object.values(n.srcs||{}).map(s=>s&&s.name).filter(Boolean)}))},null,1);
 }
 
 /* ---------- envio ---------- */
 let busy=false,timer=null,timerAt=0;
 function soon(ms){if(!on())return;const at=Date.now()+ms;if(timer&&timerAt<=at)return;clearTimeout(timer);timerAt=at;timer=setTimeout(()=>{timer=null;run()},ms)}
 const pendingCount=()=>new Set([...Object.keys(pend.md),...Object.keys(pend.pdf)].filter(id=>A.notes()[id])).size;
-const hasWork=()=>pendingCount()||Object.keys(pend.del).length||(on()&&dailyDue());
+const hasWork=()=>pendingCount()||Object.keys(pend.del).length||pend.ren.length||(on()&&dailyDue());
 function dailyDue(){
   const d=cfg.daily,le=A.lastEdit();
   if(!d)return true;
@@ -240,22 +290,32 @@ async function run(){
   if(!on()||busy)return;
   if(!navigator.onLine){render();return}
   if(!tokOk()){if(!cfg.needAuth&&hasWork()){cfg.needAuth=true;saveCfg()}render();return} // espera o próximo toque
-  busy=true;let more=false;
+  busy=true;let more=false;seen.clear();
   try{
     await A.flushNow();
     const notes=A.notes();
     // excluídas para sempre
     const dels=Object.keys(pend.del).length;
-    for(const id of Object.keys(pend.del)){await moveAway('md:'+id,'notas');await moveAway('pdf:'+id,'pdf');delete pend.del[id];delete st.pdf[id];savePend();saveSt()}
+    for(const id of Object.keys(pend.del)){await moveAway('md:'+id);await moveAway('pdf:'+id);delete pend.del[id];delete st.pdf[id];savePend();saveSt()}
+    // pastas: renomeadas no app são renomeadas no Drive; as novas (mesmo vazias) aparecem lá
+    while(pend.ren.length){const r=pend.ren[0];await renameDir(r.de,r.para);pend.ren.shift();savePend()}
+    const want=appFolders();
+    for(const x of want)if(!cfg.ids['dir:notas/'+x])await sub('notas/'+x);
+    // notas que mudaram de pasta (e os arquivos de antes das pastas): mudam de pasta no Drive, sem reenviar
+    let moved=0;
+    for(const n of Object.values(notes)){const to=dirOf(n);
+      for(const k of ['md:'+n.id,'pdf:'+n.id])if(cfg.ids[k]&&locOf(k)!==to){moved++;
+        if(!await moveTo(k,to)){(k[0]==='m'?pend.md:pend.pdf)[n.id]=1;savePend()}}}
+    await dropDirs(want);
     // textos: as notas que mudaram e o índice
     Object.keys(pend.md).forEach(id=>{if(!notes[id])delete pend.md[id]});
     const ids=Object.keys(pend.md);
     for(const id of ids){
       const n=notes[id],u=n.updated;
-      await put('md:'+id,'notas',baseName(n)+'.md','text/markdown',mdText(n));
+      await put('md:'+id,dirOf(n),baseName(n)+'.md','text/markdown',mdText(n));
       if(notes[id]===n&&n.updated===u){delete pend.md[id];savePend()}
     }
-    if(ids.length||dels||!cfg.indexAt)await sendIndex();
+    if(ids.length||dels||moved||!cfg.indexAt)await sendIndex();
     // PDFs: um por vez; a nota aberta só quando o app sai da tela, para não pesar enquanto você escreve
     Object.keys(pend.pdf).forEach(id=>{if(!notes[id]||!pdfWorth(notes[id]))delete pend.pdf[id]});
     const pid=Object.keys(pend.pdf).find(id=>document.hidden||A.curId()!==id);
@@ -266,7 +326,7 @@ async function run(){
       catch(e){if(e&&e.message==='missing'){st.missing[pid]=u;delete pend.pdf[pid];savePend();saveSt()}else throw e}
       finally{window.NotasDriveBusy=false}
       if(bytes){
-        await put('pdf:'+pid,'pdf',baseName(n)+'.pdf','application/pdf',new Blob([bytes],{type:'application/pdf'}));
+        await put('pdf:'+pid,dirOf(n),baseName(n)+'.pdf','application/pdf',new Blob([bytes],{type:'application/pdf'}));
         const first=!st.pdf[pid];st.pdf[pid]=u;saveSt();
         if(notes[pid]===n&&n.updated===u){delete pend.pdf[pid];savePend()}
         if(first)await sendIndex();
@@ -296,6 +356,8 @@ async function sendIndex(){
 
 /* ---------- quando enviar ---------- */
 addEventListener('notas:mudou',e=>{const id=e.detail;if(!id)return;pend.md[id]=1;pend.pdf[id]=1;savePend();soon(120000)});
+addEventListener('notas:meta',e=>{const id=e.detail;if(!id)return;pend.md[id]=1;savePend();soon(20000)}); // só pasta/lixeira: move e atualiza o texto, sem refazer o PDF
+addEventListener('notas:pasta',e=>{const d=e.detail||{};if(d.de&&d.para){pend.ren.push({de:d.de,para:d.para});savePend()}soon(20000)});
 addEventListener('notas:apagou',e=>{const id=e.detail;if(!id)return;delete pend.md[id];delete pend.pdf[id];pend.del[id]=1;savePend();soon(5000)});
 addEventListener('notas:fechou',()=>soon(3000));
 let hiddenAt=0;
@@ -402,7 +464,7 @@ async function useFolder(f){
   const changed=!cfg.folder||cfg.folder.id!==f.id;
   cfg.folder=f;cfg.on=true;cfg.err=null;cfg.needAuth=false;
   if(changed){ // pasta nova: tudo vai de novo para lá
-    Object.keys(cfg.ids).forEach(k=>{if(k!=='raiz')delete cfg.ids[k]});
+    Object.keys(cfg.ids).forEach(k=>{if(k!=='raiz')delete cfg.ids[k]});cfg.loc={};pend.ren=[];
     Object.values(A.notes()).forEach(n=>{pend.md[n.id]=1;if(pdfWorth(n))pend.pdf[n.id]=1});cfg.daily=null;cfg.indexAt=0;st.pdf={};savePend();saveSt();
   }
   saveCfg();render();soon(500);
@@ -475,5 +537,5 @@ if(on()&&cfg.ok&&Date.now()-cfg.ok>2*864e5&&hasWork()&&ld('notas-drive-warn',0)!
   sv('notas-drive-warn',day());setTimeout(()=>A.toast(cfg.needAuth?'O acesso ao Drive venceu. Toque em qualquer lugar fora da folha ou veja em Backup.':'Faz alguns dias que não consigo gravar no Drive. Veja em Backup.'),4000)}
 
 // para testes
-window.NotasDrive={run,soon,viaPage,html2md,mdText,indexText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName,tokOk,prune,expire:()=>{if(tok)tok.exp=0}};
+window.NotasDrive={run,isOn:on,dirOf,soon,viaPage,html2md,mdText,indexText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName,tokOk,prune,expire:()=>{if(tok)tok.exp=0}};
 })();

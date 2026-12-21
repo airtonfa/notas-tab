@@ -132,6 +132,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <div class="sidewrap">
 <aside class="side">
   <div class="sh"><h1 id="homeBtn" title="Página principal">Notas</h1>
+    <button id="selBtn" title="Selecionar várias notas (ou toque e segure uma nota)" aria-pressed="false">Selecionar</button>
     <button id="bakBtn" title="Backup" aria-label="Backup" style="font-size:13px;font-weight:600;padding:0 8px">Backup</button>
   </div>
   <div class="fab">
@@ -416,6 +417,25 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px)}
 .toast[hidden]{display:none}
+/* seleção de várias notas */
+#selBtn{font-size:13px;font-weight:600;padding:0 8px}#selBtn.on{color:var(--acc)}
+.card,.it{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ck{display:none;position:absolute;z-index:1;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#0004;color:transparent;font:700 16px/24px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px #0005;pointer-events:none}
+.sm .ck{display:block}.sel .ck{background:var(--acc);color:#fff}
+.card .ck{top:8px;left:8px}.it .ck{top:50%;left:10px;transform:translateY(-50%)}
+.sm .it{padding-left:48px}.it.sel{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.card.sel .th{box-shadow:0 0 0 3px var(--acc)}
+.list.sm,.grid.sm{padding-bottom:130px}
+.selbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 34px #0003;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 16px)}
+.selbar[hidden]{display:none}
+.selbar b{padding:0 8px;font-size:15px;font-weight:600}
+.selbar button{border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px}
+.selbar button:disabled{opacity:.45}
+.selbar button.bad{background:#c8333a;color:#fff;border-color:#c8333a}
+.pickl{display:grid;gap:6px;margin-bottom:14px;max-height:50vh;overflow-y:auto}
+.pickl button{border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 14px;text-align:left;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pickl button.on{border-color:var(--acc);color:var(--acc)}.pickl button span{font-size:13px}
+.pickl button.bad{color:#c8333a}
 .toast button{color:var(--hl);min-height:32px;font-weight:600}
 </style>
 <div class="dlg" id="dlg" hidden><div class="box"><h3 id="dT"></h3><p id="dP"></p><input class="tx" id="dI" hidden><div class="row"><button id="dNo">Cancelar</button><button id="dOk" class="pri">OK</button></div></div></div>
@@ -440,6 +460,8 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
 <div class="dlg" id="bak" hidden><div class="box"><h3>Backup das notas</h3><p>Guarde uma cópia de todas as notas, com os PDFs e as imagens, ou traga notas de outro aparelho. Guarde o arquivo fora do tablet (Drive, e-mail ou computador).</p><p class="bakinfo" id="bInfo"></p>
 <div style="display:grid;gap:8px"><button class="pri" id="bExp" style="background:var(--ink);color:var(--bg);font-weight:600">Salvar backup completo</button><button id="bCopy" style="border:1px solid var(--line)">Copiar backup (só textos e traços)</button><label style="border:1px solid var(--line);border-radius:10px;min-height:44px;display:grid;place-items:center;cursor:pointer">Importar arquivo de backup…<input type="file" id="bImp" hidden></label><button id="bPaste" style="border:1px solid var(--line)">Colar backup copiado</button><textarea id="bTxt" hidden style="min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font-size:14px"></textarea></div>
 <div class="row" style="margin-top:12px"><button id="bClose">Fechar</button></div></div></div>
+<div class="dlg" id="pick" hidden><div class="box"><h3 id="pT"></h3><p id="pP"></p><div class="pickl" id="pL"></div><div class="row"><button id="pNo">Cancelar</button></div></div></div>
+<div class="selbar" id="selBar" hidden><b id="msN"></b><button id="msAll">Todas</button><button id="msMove">Mover para pasta</button><button id="msRest" hidden>Restaurar</button><button id="msDel" class="bad">Excluir</button><button id="msX">Cancelar</button></div>
 <div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tAct" hidden></button></div>
 
 <script>
@@ -457,6 +479,7 @@ document.documentElement.dataset.dev=IOS?'ipad':'android';
 const INKPX=IOS?6e6:12e6;
 const FORMATS={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6],a5:[148,210]};
 let notes={}, meta={folders:['Trabalho','Pessoal']}, cur=null, folder='all', q='';
+let selMode=false,lpT=null,lpX=0,lpY=0,lpAt=0;const sel=new Set(); // seleção de várias notas na tela inicial
 let db=null, col=null, mode='text', tool='ball', color='#1d2024', finger='erase', lastPen=0;
 let sizes={ball:2.5,fount:4,pencil:2.5,marker:7,hl:8,er:14};
 let dock='top', fpos={x:.5,y:.04}, defSetup={fmt:'a4',orient:'p',w:210,h:297}, mMode='fit', mScope='doc', zoomLock=true;
@@ -520,15 +543,17 @@ let slT=null;function saveLocal(){clearTimeout(slT);slT=setTimeout(flushNow,250)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 addEventListener('pagehide',()=>flushNow());
 const timers={};
-function persist(n){
+// meta=true: só mudou a pasta ou a lixeira (o conteúdo é o mesmo): o Drive só move/atualiza o texto, sem refazer o PDF
+function persist(n,metaOnly){
   n.updated=Math.max(Date.now(),(n.updated||0)+1);saveLocal();
-  emit('mudou',n.id);
+  emit(metaOnly?'meta':'mudou',n.id);
   clearTimeout(timers[n.id]);
   timers[n.id]=setTimeout(()=>{if(col)col.doc(n.id).set(clean(n)).catch(()=>setSync(false))},700);
 }
 function clean(n){return JSON.parse(JSON.stringify(n))}
 // avisos para a cópia no Google Drive (drive.js)
-function emit(t,id){try{dispatchEvent(new CustomEvent('notas:'+t,{detail:id}))}catch(e){}}
+function emit(t,id){ // id: o id da nota (ou, em 'pasta', {de,para})
+try{dispatchEvent(new CustomEvent('notas:'+t,{detail:id}))}catch(e){}}
 function saveMeta(){saveLocal();if(col)col.doc('_meta').set({folders:meta.folders}).catch(()=>{})}
 function setSync(on){const s=$('sync');s.classList.toggle('on',on&&!saveFail);s.classList.toggle('err',saveFail);s.querySelector('span').textContent=saveFail?'Não foi possível salvar (falta espaço?)':on?'Sincronizado na sua conta Claude':'Salvo neste aparelho'}
 
@@ -608,8 +633,8 @@ function sanitize(html){
 /* ---------- lista e pastas ---------- */
 const fmt=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
 function renderFolders(){
-  const f=[['all','Todas'],['pin','Fixadas'],...meta.folders.map(x=>['f:'+x,x]),['trash','Lixeira'],['+','+ Pasta']];
-  $('fold').innerHTML=f.map(([k,l])=>`<button data-f="${esc(k)}" class="${k===folder?'on':''}">${esc(l)}</button>`).join('');
+  const f=[['all','Todas'],['pin','Fixadas'],...meta.folders.flatMap(x=>'f:'+x===folder?[['f:'+x,x],['opt','⋯','Renomear ou apagar a pasta '+x]]:[['f:'+x,x]]),['trash','Lixeira'],['+','+ Pasta']];
+  $('fold').innerHTML=f.map(([k,l,t])=>`<button data-f="${esc(k)}" class="${k===folder?'on':''}"${t?` title="${esc(t)}" aria-label="${esc(t)}"`:''}>${esc(l)}</button>`).join('');
   $('noteFolder').innerHTML='<option value="">Sem pasta</option>'+meta.folders.map(x=>`<option>${esc(x)}</option>`).join('');
   if(cur)$('noteFolder').value=cur.folder||'';
 }
@@ -647,14 +672,18 @@ const titleHTML=n=>hasTT(n)?`<b class="hwt" aria-label="${esc(n.title||'Título 
 // card da página principal: miniatura da primeira página (ou o começo do texto, se a nota não tem folhas)
 function cardHTML(n){const pg=n.pages&&n.pages[0],url=pg?thumbFor(n):null;
   const th=pg?`<span class="th"><img data-th="${esc(n.id)}" alt="" ${url?`src="${url}"`:'hidden'}></span>`:`<span class="th tx">${esc((n.txt||'').slice(0,260))||'Vazia'}</span>`;
-  return `<button class="card ${cur&&cur.id===n.id?'on':''}" data-id="${esc(n.id)}">${th}${titleHTML(n)}<small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${n.folder?' · '+esc(n.folder):''}</small></button>`}
+  return `<button class="card ${cur&&cur.id===n.id?'on':''}${isSel(n)}" data-id="${esc(n.id)}">${CK}${th}${titleHTML(n)}<small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${n.folder?' · '+esc(n.folder):''}</small></button>`}
+const CK='<span class="ck" aria-hidden="true">✓</span>',isSel=n=>selMode&&sel.has(n.id)?' sel':'';
 function renderList(){
   const v=visible(),home=!$('app').classList.contains('editing'),cards=home&&narrowMQ.matches;
+  if(selMode){const vis=new Set(v.map(n=>n.id));[...sel].forEach(id=>{if(!vis.has(id))sel.delete(id)})} // só age no que está na tela
+  $('list').classList.toggle('sm',selMode);$('grid').classList.toggle('sm',selMode);
   const empty=`<div class="empty">${q?'Nada encontrado para essa busca.':folder==='trash'?'A lixeira está vazia.':'Nenhuma nota aqui ainda. Toque em Criar para começar.'}</div>`;
   $('list').classList.toggle('cards',cards);
-  $('list').innerHTML=v.length?(cards?v.map(cardHTML).join(''):v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}" data-id="${esc(n.id)}">${titleHTML(n)}<p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')):empty;
+  $('list').innerHTML=v.length?(cards?v.map(cardHTML).join(''):v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}${isSel(n)}" data-id="${esc(n.id)}">${CK}${titleHTML(n)}<p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')):empty;
   $('homeT').textContent=folder==='all'?'Todas as notas':folder==='pin'?'Fixadas':folder==='trash'?'Lixeira':folder.slice(2);
   if(home&&!narrowMQ.matches)$('grid').innerHTML=v.length?v.map(cardHTML).join(''):empty;
+  selBar();
 }
 narrowMQ.addEventListener('change',()=>renderList());
 
@@ -690,10 +719,112 @@ async function makeThumb(n){
   const os=scale,od=dpr;scale=k;dpr=1;try{pg.ink.forEach(st=>drawStroke(x,st,0,f))}finally{scale=os;dpr=od}
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;return b?new Uint8Array(await b.arrayBuffer()):null}
 $('fold').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
-  if(f==='+'){ask('Nova pasta','Dê um nome para a pasta.',true,'Criar').then(v=>{v=(v||'').trim();if(v&&!meta.folders.includes(v)){meta.folders.push(v);saveMeta();folder='f:'+v;renderFolders();renderList()}});return}
-  folder=f;renderFolders();renderList()};
+  if(f==='+'){newFolder().then(v=>{if(v!=null){folder='f:'+v;sel.clear();renderFolders();renderList()}});return}
+  if(f==='opt'){folderMenu();return}
+  folder=f;sel.clear();renderFolders();renderList()};
 $('q').oninput=e=>{q=e.target.value;renderList()};
-$('list').onclick=$('grid').onclick=e=>{const b=e.target.closest('.it,.card');if(b)openNote(b.dataset.id)};
+$('list').onclick=$('grid').onclick=e=>{const b=e.target.closest('.it,.card');if(!b)return;
+  if(lpAt&&Date.now()-lpAt<800){lpAt=0;return} // o toque longo já selecionou
+  if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);renderList();return}
+  openNote(b.dataset.id)};
+
+/* ---------- várias notas de uma vez: selecionar, mover para pasta, excluir ----------
+   "Selecionar" no topo (ou tocar e segurar uma nota) liga a seleção; a barra de baixo age só nas notas marcadas que estão na tela. */
+function setSel(on,id){
+  if(on&&cur)closeNote();
+  selMode=!!on;sel.clear();if(on&&id)sel.add(id);
+  const b=$('selBtn');b.classList.toggle('on',selMode);b.textContent=selMode?'Cancelar':'Selecionar';b.setAttribute('aria-pressed',String(selMode));
+  renderList();
+}
+function selBar(){
+  const b=$('selBar');b.hidden=!selMode;if(!selMode)return;
+  const k=sel.size,tr=folder==='trash',v=visible();
+  $('msN').textContent=k?(k===1?'1 selecionada':k+' selecionadas'):'Toque nas notas';
+  $('msMove').hidden=tr;$('msRest').hidden=!tr;$('msDel').textContent=tr?'Excluir para sempre':'Excluir';
+  ['msMove','msRest','msDel'].forEach(x=>$(x).disabled=!k);
+  $('msAll').textContent=v.length&&v.every(n=>sel.has(n.id))?'Nenhuma':'Todas';$('msAll').disabled=!v.length;
+}
+$('selBtn').onclick=()=>setSel(!selMode);
+['list','grid'].forEach(k=>{const el=$(k);
+  el.addEventListener('pointerdown',e=>{const b=e.target.closest('.it,.card');clearTimeout(lpT);lpT=null;if(!b||e.button>0)return;lpX=e.clientX;lpY=e.clientY;
+    lpT=setTimeout(()=>{lpT=null;lpAt=Date.now();const id=b.dataset.id;if(!selMode)setSel(true,id);else{sel.add(id);renderList()}try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}},550)});
+  el.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10){clearTimeout(lpT);lpT=null}});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,()=>{clearTimeout(lpT);lpT=null}));
+  el.addEventListener('contextmenu',e=>{if(e.target.closest('.it,.card'))e.preventDefault()});
+});
+const selNotes=()=>[...sel].map(id=>notes[id]).filter(Boolean);
+const nN=k=>k===1?'1 nota':k+' notas';
+$('msAll').onclick=()=>{const v=visible();if(v.length&&v.every(n=>sel.has(n.id)))sel.clear();else v.forEach(n=>sel.add(n.id));renderList()};
+$('msX').onclick=()=>setSel(false);
+$('msMove').onclick=async()=>{
+  const L=selNotes();if(!L.length)return;
+  const f=await choosePasta(L);if(f==null)return;
+  const prev=L.map(n=>[n,n.folder||'']),mv=prev.filter(([n,o])=>o!==f);
+  mv.forEach(([n])=>{n.folder=f;persistMeta(n)});
+  setSel(false);
+  toast(nN(L.length)+(L.length===1?' movida para ':' movidas para ')+(f||'Sem pasta'),mv.length?'Desfazer':'',()=>{mv.forEach(([n,o])=>{if(notes[n.id]){n.folder=o;persistMeta(n)}});renderList()});
+};
+$('msRest').onclick=()=>{
+  const L=selNotes();if(!L.length)return;
+  L.forEach(n=>{n.trashed=false;persistMeta(n)});setSel(false);
+  toast(nN(L.length)+(L.length===1?' restaurada':' restauradas'));
+};
+$('msDel').onclick=async()=>{
+  const L=selNotes();if(!L.length)return;const k=L.length;
+  if(folder==='trash'){
+    const drv=window.NotasDrive&&NotasDrive.isOn&&NotasDrive.isOn();
+    if(!await ask('Excluir '+nN(k)+' para sempre?','Não dá para recuperar '+(k===1?'esta nota':'estas notas')+' no tablet.'+(drv?' No Google Drive, os arquivos '+(k===1?'dela':'delas')+' vão para a pasta "apagadas" (nada é apagado lá).':''),false,'Excluir para sempre',true))return;
+    L.forEach(eraseNote);setSel(false);
+    toast(nN(k)+(k===1?' excluída':' excluídas')+' para sempre');return;
+  }
+  L.forEach(n=>{n.trashed=true;persistMeta(n)});setSel(false);
+  toast(nN(k)+(k===1?' movida':' movidas')+' para a lixeira','Desfazer',()=>{L.forEach(n=>{if(notes[n.id]){n.trashed=false;persistMeta(n)}});renderList()});
+};
+// escolher a pasta de destino (ou criar uma nova)
+async function choosePasta(L){
+  const same=L.every(n=>(n.folder||'')===(L[0].folder||''))?(L[0].folder||''):null;
+  const opts=[{v:'',l:'Sem pasta'},...meta.folders.map(x=>({v:'f:'+x,l:x})),{v:'+',l:'+ Nova pasta…'}];
+  opts.forEach(o=>o.on=same!=null&&o.v===(same?'f:'+same:''));
+  const v=await choose('Mover '+nN(L.length),'Escolha a pasta.',opts);
+  if(v==null)return null;
+  if(v==='+')return newFolder();
+  return v?v.slice(2):'';
+}
+function newFolder(){return ask('Nova pasta','Dê um nome para a pasta.',true,'Criar').then(v=>{v=(v||'').trim();if(!v)return null;
+  if(!meta.folders.includes(v)){meta.folders.push(v);saveMeta();emit('pasta',{para:v});renderFolders()}return v})}
+// renomear ou apagar a pasta aberta (as notas nunca são apagadas junto)
+async function folderMenu(){
+  const x=folder.slice(2);if(!meta.folders.includes(x))return;
+  const v=await choose('Pasta '+x,'',[{v:'ren',l:'Renomear pasta'},{v:'del',l:'Apagar pasta',bad:true}]);
+  if(v==='ren'){
+    const p=ask('Renomear pasta','Novo nome da pasta.',true,'Renomear');$('dI').value=x;
+    const y=((await p)||'').trim();if(!y||y===x)return;
+    if(meta.folders.includes(y)){toast('Já existe uma pasta com esse nome');return}
+    meta.folders[meta.folders.indexOf(x)]=y;saveMeta();
+    Object.values(notes).forEach(n=>{if(n.folder===x){n.folder=y;persistMeta(n)}});
+    emit('pasta',{de:x,para:y});folder='f:'+y;renderFolders();renderList();toast('Pasta renomeada para '+y);
+  }else if(v==='del'){
+    const L=Object.values(notes).filter(n=>n.folder===x),k=L.filter(n=>!n.trashed).length;
+    if(!await ask('Apagar a pasta '+x+'?',k?(k===1?'A nota dela não é apagada: ela fica em Todas, sem pasta.':'As '+k+' notas dela não são apagadas: elas ficam em Todas, sem pasta.'):'A pasta está vazia.',false,'Apagar pasta',true))return;
+    meta.folders=meta.folders.filter(y=>y!==x);saveMeta();
+    L.forEach(n=>{n.folder='';persistMeta(n)});
+    emit('pasta',{de:x});folder='all';sel.clear();renderFolders();renderList();toast('Pasta '+x+' apagada');
+  }
+}
+// lista de opções (um botão por opção); devolve o valor escolhido ou null
+function choose(t,p,opts){return new Promise(res=>{
+  $('pT').textContent=t;$('pP').textContent=p||'';$('pP').hidden=!p;
+  $('pL').innerHTML=opts.map((o,i)=>`<button data-i="${i}" class="${o.on?'on':''}${o.bad?' bad':''}">${esc(o.l)}${o.on?'<span>atual</span>':''}</button>`).join('');
+  $('pick').hidden=false;
+  const done=v=>{$('pick').hidden=true;$('pL').onclick=$('pNo').onclick=null;res(v)};
+  $('pL').onclick=e=>{const b=e.target.closest('button');if(b)done(opts[+b.dataset.i].v)};$('pNo').onclick=()=>done(null)})}
+// mudou só a pasta ou a lixeira: a miniatura continua valendo
+function persistMeta(n){
+  const old=n.updated;persist(n,true);const nu=n.updated;
+  const c=thumbs.get(n.id);if(c&&c.u===old)c.u=nu;
+  if(idb)idbGet('th:'+n.id).then(r=>{if(r&&r.u===old&&notes[n.id])idbPut('th:'+n.id,{u:nu,b:r.b})});
+}
+function eraseNote(n){delete notes[n.id];dropSources(n);dropThumb(n.id);saveLocal();emit('apagou',n.id);if(col)col.doc(n.id).delete().catch(()=>{})}
 $('homeBtn').onclick=()=>{if(cur)closeNote()};
 
 /* ---------- notas ---------- */
@@ -702,7 +833,7 @@ function makeNote(pages){
   notes[n.id]=n;if(folder==='trash')folder='all';return n;
 }
 // uma nota só para tudo: abre numa folha em branco com a caneta; texto, PDF e imagens entram pela barra de cima
-function newNote(){const n=makeNote([newBlank()]);persist(n);openNote(n.id);setMode('ink')}
+function newNote(){if(selMode)setSel(false);const n=makeNote([newBlank()]);persist(n);openNote(n.id);setMode('ink')}
 $('newNote').onclick=newNote;
 function openNote(id,keepScroll){
   const n=mig(notes[id]);if(!n)return;
@@ -722,14 +853,14 @@ function touch(){if(!cur)return;$('meta').textContent='Editada '+fmt(Date.now())
 let rl;const renderListSoon=()=>{clearTimeout(rl);rl=setTimeout(renderList,300)};
 $('ttl').oninput=()=>{lastInput=Date.now();cur.title=$('ttl').value;cur.ttAuto=false;touch()};
 $('ed').oninput=()=>{lastInput=Date.now();cur.html=$('ed').innerHTML;cur.txt=$('ed').innerText.replace(/\s+/g,' ').trim();touch()};
-$('noteFolder').onchange=e=>{cur.folder=e.target.value;touch();renderList()};
+$('noteFolder').onchange=e=>{cur.folder=e.target.value;$('meta').textContent='Editada '+fmt(Date.now());persistMeta(cur);renderList()};
 $('back').onclick=()=>leaveNote();
 function dropSources(n){Object.values(n.srcs||{}).forEach(s=>{idbDel(s.k);delete memSrc[s.k];delete pdfDocs[s.k];delete pdfWDocs[s.k]})}
 $('delBtn').onclick=async()=>{
   const n=cur;
-  if(n.trashed){if(await ask('Excluir para sempre?','Esta nota não poderá ser recuperada.',false,'Excluir',true)){delete notes[n.id];dropSources(n);dropThumb(n.id);saveLocal();emit('apagou',n.id);if(col)col.doc(n.id).delete().catch(()=>{});closeNote()}return}
-  n.trashed=true;persist(n);closeNote();
-  toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persist(n);openNote(n.id)});
+  if(n.trashed){if(await ask('Excluir para sempre?','Esta nota não poderá ser recuperada.',false,'Excluir',true)){eraseNote(n);closeNote()}return}
+  n.trashed=true;persistMeta(n);closeNote();
+  toast('Nota movida para a lixeira','Desfazer',()=>{n.trashed=false;persistMeta(n);openNote(n.id)});
 };
 /* Voltar do Android: dentro da nota volta à página principal (não sai do app). No modo caneta, um Voltar sozinho
    (braço encostando na barra) só avisa; é preciso tocar Voltar de novo em 3 segundos. */
@@ -1679,7 +1810,7 @@ let tt;function toast(m,act,fn){$('tMsg').textContent=m;const a=$('tAct');a.hidd
 document.addEventListener('keydown',e=>{
   if(mode==='ink'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('iRedo'):$('iUndo')).click()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('app').classList.remove('editing');$('q').focus()}
-  if(e.key==='Escape'){closePop();if(mEdit)setMEdit(false)}
+  if(e.key==='Escape'){closePop();if(mEdit)setMEdit(false);if(selMode&&$('dlg').hidden&&$('pick').hidden)setSel(false)}
 });
 
 /* ---------- backup ----------
@@ -1743,12 +1874,12 @@ $('bImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFi
 $('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeholder='Cole aqui o backup e toque de novo em Colar';t.focus()}else{try{importData(JSON.parse(t.value))}catch(e){toast('Esse texto não é um backup válido')}}};
 
 /* ---------- cópia no Google Drive (drive.js) ---------- */
-window.NotasApp={notes:()=>notes,curId:()=>cur&&cur.id,flushNow,backupBlob,buildPdf,lastEdit,bakDue,toast,ask,exporting:()=>exporting};
+window.NotasApp={notes:()=>notes,folders:()=>meta.folders,curId:()=>cur&&cur.id,flushNow,backupBlob,buildPdf,lastEdit,bakDue,toast,ask,exporting:()=>exporting};
 
 /* ---------- início ---------- */
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const HOWTO='Role a página com dois dedos e use a pinça para o zoom. Um dedo apaga'+(IOS?'.':', e o botão lateral da S Pen também.');
-$('blankHint').textContent='Toque num card para abrir a nota, ou em Criar para começar uma nova.';
+$('blankHint').textContent='Toque num card para abrir a nota, ou em Criar para começar uma nova. Para mover ou excluir várias, toque e segure uma nota (ou em Selecionar).';
 // Safari: bloqueia o zoom da página inteira (o zoom é o do app)
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 // pede ao navegador para não apagar os dados do app (o Safari apaga sites parados há 7 dias, menos os da Tela de Início)
