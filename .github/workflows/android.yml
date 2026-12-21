@@ -1,0 +1,59 @@
+name: App Android do Notas
+
+# Monta o APK do app Android (pasta android/). Não mexe no site publicado.
+on:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Chave de assinatura
+        env:
+          KS: ${{ secrets.NOTAS_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/notas.p12"
+            echo "NOTAS_KEYSTORE=$RUNNER_TEMP/notas.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sem o segredo NOTAS_KEYSTORE_B64: o APK sai com chave temporária e não instala por cima de uma versão normal."
+          fi
+
+      - name: Montar o APK
+        env:
+          NOTAS_KEYSTORE_PASS: ${{ secrets.NOTAS_KEYSTORE_PASS }}
+          VERSAO: ${{ github.run_number }}
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Conferir assinatura e dar nome
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E 'SHA-1|SHA-256|DN' || true
+          mkdir -p saida
+          cp "$APK" "saida/Notas-1.0.${{ github.run_number }}.apk"
+          rm -f "$RUNNER_TEMP/notas.p12"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Notas-1.0.${{ github.run_number }}
+          path: saida/*.apk
+          retention-days: 30
