@@ -1445,11 +1445,15 @@ function undoErase(rm){rm.slice().reverse().forEach(d=>d.pg.ink.splice(Math.min(
 // Palma (toque largo) e toques enquanto a caneta está perto da tela não contam.
 /* Medido no tablet do Airton (Mapa de toques, 15/12, 8 testes): dedos chegam com no máximo 8×9 px e nunca a menos de
    104 px da borda; braço e mão chegam com 12 a 29 px num dos lados (às vezes começam menores e crescem). */
-const PALM_PX=11;
+/* No iPad é diferente: o iPadOS informa o toque com 2 × o raio do contato (majorRadius, que anda em degraus de 10,42 pt),
+   então um dedo chega com 42, 63 ou 83 px e a regra de 11 px rejeitava todo dedo. Lá a palma passa de 100 px e o próprio
+   iPadOS já descarta a palma quando o Apple Pencil está na tela. Só o iPad muda; no Galaxy continua 11 px. */
+const PALM_PX=IOS?100:11;
 const palmLike=e=>Math.max(e.width||0,e.height||0)>=PALM_PX;
 /* Braço apoiado que chega ainda pequeno: começa perto da borda de baixo, aparece logo depois da caneta,
    não anda junto como dois dedos e o Android costuma cancelar o toque ou mostrar a barra (a janela encolhe). */
-const ARM_EDGE=80,ARM_PEN=1500;
+// a folga depois da caneta é só para o braço no Android; no iPad fica a de 700 ms da mão apoiada (logo abaixo)
+const ARM_EDGE=80,ARM_PEN=IOS?700:1500;
 const armLike=e=>e.pointerType==='touch'&&(e.clientY>innerHeight-ARM_EDGE||(mode==='ink'&&Date.now()-lastPen<ARM_PEN));
 // Rejeição da palma: o zoom só muda com dois dedos de propósito. Se aparecer palma, caneta ou um terceiro
 // contato, o gesto inteiro é descartado (zoom e rolagem voltam ao que eram) até todos os dedos saírem da tela.
