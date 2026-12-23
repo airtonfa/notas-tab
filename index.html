@@ -57,6 +57,8 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <symbol id="i-erase" viewBox="0 -960 960 960"><path d="M678-220h203v60H618l60-60Zm-499 60-81-84q-18-17-17.5-41.5T97-327l458-498q16-17 40.57-17 24.56 0 41.43 17l205 215q17 17 18 42t-16 42L503-160H179Zm301-60 324-352-207-217-455 503 64 66h274Zm0-260Z"/></symbol>
 <symbol id="i-hl" viewBox="0 -960 960 960"><path d="M554-407 439-522 217-300l115 115 222-222Zm-72-158 115 115 213-213-115-115-213 213Zm-64-21 200 200-234 234q-19 19-52.5 19T279-152l-11-11-43 43H70l120-120-4-4q-22-22-21.5-55.5T187-355l231-231Zm0 0 237-237q17-17 43-17t43 17l112 112q17 17 16.5 45.5T852-620L618-386 418-586Z"/></symbol>
 <symbol id="i-all" viewBox="0 -960 960 960"><path d="M331-431h37v-83h48q15.73 0 26.36-10.64Q453-535.28 453-551v-48q0-15.72-10.64-26.36Q431.73-636 416-636h-85v205Zm37-120v-48h48v48h-48Zm129 120h84q15 0 26-10.64 11-10.63 11-26.36v-131q0-15.72-11-26.36Q596-636 581-636h-84v205Zm37-37v-131h47v131h-47Zm133 37h37v-83h50v-37h-50v-48h50v-37h-87v205ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-620h60v620h620v60H140Zm120-740v560-560Z"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M8.6 15.4 19 4M15.4 15.4 5 4"/></g></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 3.5h6v2.5H9z"/></g></symbol>
 <symbol id="i-copy" viewBox="0 -960 960 960"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-620h60v620h500v60H180Zm120-180v-560 560Z"/></symbol>
 <symbol id="i-full" viewBox="0 -960 960 960"><path d="M120-120v-193h60v133h133v60H120Zm527 0v-60h133v-133h60v193H647ZM120-647v-193h193v60H180v133h-60Zm660 0v-133H647v-60h193v193h-60Z"/></symbol>
 <symbol id="i-export" viewBox="0 -960 960 960"><path d="M220-80q-24 0-42-18t-18-42v-469q0-24 18-42t42-18h169v60H220v469h520v-469H569v-60h171q24 0 42 18t18 42v469q0 24-18 42t-42 18H220Zm229-267v-457l-88 88-43-43 161-161 161 161-43 43-88-88v457h-60Z"/></symbol>
@@ -224,7 +226,13 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 #selbox{position:absolute;border:2px solid var(--acc);pointer-events:none;z-index:4;box-shadow:0 0 0 1px #fff8}
 #selbox .rz{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px #0005}
 #lbox{position:absolute;border:2px dashed var(--acc);border-radius:6px;pointer-events:none;z-index:4;background:color-mix(in srgb,var(--acc) 6%,transparent)}
-#lbox .selbtn,#selbox .selbtn{position:absolute;right:-2px;top:-50px;pointer-events:auto;background:var(--card);color:#c8333a;border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:grid;place-items:center}
+#lbox .rz{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px #0005}
+#lbox .lbar{position:absolute;right:-2px;top:-52px;display:flex;gap:6px;pointer-events:auto}
+#lbox.below .lbar{top:auto;bottom:-56px;right:24px}
+#lbox .lbar .selbtn{position:static;color:var(--ink)}#lbox .lbar .selbtn.del{color:#c8333a}
+.lpaste{position:absolute;z-index:5;transform:translate(-50%,-120%);display:flex;align-items:center;gap:6px;padding:0 16px;min-height:44px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 2px 10px #0004;white-space:nowrap}
+.lpaste[hidden]{display:none}
+#selbox .selbtn{position:absolute;right:-2px;top:-50px;pointer-events:auto;background:var(--card);color:#c8333a;border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:grid;place-items:center}
 .pgbar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mut);padding:0 2px;pointer-events:auto}
 .pgbar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgbar button{min-height:36px;min-width:36px;display:grid;place-items:center}
@@ -339,7 +347,7 @@ button.on .sw{box-shadow:0 0 0 2px var(--acc)}
             <div class="nopg" id="nopg" hidden>Esta nota ainda não tem folhas.
               <button data-pop="popIns" id="nopgBtn"><svg class="i"><use href="#i-insert"/></svg>Adicionar folha, PDF ou imagem</button></div>
             <div class="sheetw" id="sheetw">
-              <div class="sheet" id="sheet"><canvas id="live"></canvas><div id="selbox" hidden><span class="rz"></span><button class="selbtn" id="selDel" title="Remover imagem" aria-label="Remover imagem"><svg class="i"><use href="#i-trash"/></svg></button></div><div id="lbox" hidden><button class="selbtn" id="lDel" title="Apagar a escrita selecionada" aria-label="Apagar a escrita selecionada"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+              <div class="sheet" id="sheet"><canvas id="live"></canvas><div id="selbox" hidden><span class="rz"></span><button class="selbtn" id="selDel" title="Remover imagem" aria-label="Remover imagem"><svg class="i"><use href="#i-trash"/></svg></button></div><div id="lbox" hidden><span class="rz"></span><div class="lbar"><button class="selbtn" id="lCopy" title="Copiar a escrita selecionada" aria-label="Copiar a escrita selecionada"><svg class="i"><use href="#i-copy"/></svg></button><button class="selbtn" id="lCut" title="Recortar a escrita selecionada" aria-label="Recortar a escrita selecionada"><svg class="i"><use href="#i-cut"/></svg></button><button class="selbtn del" id="lDel" title="Apagar a escrita selecionada" aria-label="Apagar a escrita selecionada"><svg class="i"><use href="#i-trash"/></svg></button></div></div><button class="lpaste" id="lPaste" hidden><svg class="i"><use href="#i-paste"/></svg>Colar</button></div>
             </div>
           </div>
         </div>
@@ -485,10 +493,14 @@ let sizes={ball:2.5,fount:4,pencil:2.5,marker:7,hl:8,er:14};
 let dock='top', fpos={x:.5,y:.04}, defSetup={fmt:'a4',orient:'p',w:210,h:297}, mMode='fit', mScope='doc', zoomLock=true;
 const COLORS=['#1d2024','#2448d8','#d62e3a','#178a52','#8a3ffc','#ff8a00','#8a5a2b','#6b7280'];
 const HLCOLORS=['#ffe24a','#7ef0a0','#ff9ad5','#7fd3ff','#ffb35c'];
-const TOOLS=[['ball','Caneta esferográfica','i-ball'],['fount','Tinteiro','i-fount'],['pencil','Lápis','i-pencil'],['marker','Pincel','i-brush'],['hl','Marca-texto','i-hl'],['er','Borracha','i-erase'],['lasso','Laço: contorne a escrita para mover ou apagar','i-lasso'],['sel','Mover e redimensionar imagens','i-select']];
+/* Uma caneta só (pedido do Airton, 23/12). Tinteiro, lápis, pincel e marca-texto saíram da barra, mas o que já foi
+   escrito com eles continua aparecendo, apagando e mudando com o laço do mesmo jeito (drawStroke ainda sabe desenhar todos). */
+const TOOLS=[['ball','Caneta','i-ball'],['er','Borracha','i-erase'],['lasso','Laço: contorne a escrita para mover, mudar o tamanho, copiar, recortar ou apagar','i-lasso'],['sel','Mover e redimensionar imagens','i-select']];
 const TPREF='notas-tab-tools';
 try{const t=JSON.parse(localStorage.getItem(TPREF)||'null');if(t){tool=t.tool||tool;color=t.color||color;sizes=Object.assign(sizes,t.sizes||{});if(['erase','draw','off'].includes(t.finger))finger=t.finger;
   if(['top','bottom','left','right','float'].includes(t.dock))dock=t.dock;if(t.fpos)fpos=t.fpos;if(t.setup&&t.setup.fmt)defSetup=t.setup;if(['fit','expand'].includes(t.mMode))mMode=t.mMode;if(['doc','page'].includes(t.mScope))mScope=t.mScope;if(typeof t.zoomLock==='boolean')zoomLock=t.zoomLock}}catch(e){}
+// quem tinha escolhido uma das canetas que saíram volta para a caneta, com uma cor normal (as do marca-texto eram claras demais)
+if(!TOOLS.some(t=>t[0]===tool))tool='ball';if(HLCOLORS.includes(color))color=COLORS[0];
 const saveTools=()=>{try{localStorage.setItem(TPREF,JSON.stringify({tool,color,sizes,finger,dock,fpos,setup:defSetup,mMode,mScope,zoomLock}))}catch(e){}};
 
 /* ---------- armazenamento: local + nuvem ---------- */
@@ -919,7 +931,7 @@ function drawPreview(){
 $('tlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const t=b.dataset.t;if(t===tool&&t!=='er'&&t!=='sel'&&t!=='lasso'){openPop('popCol',$('colBtn').hidden?b:$('colBtn'));return}
   tool=t;if(tool==='hl'&&!HLCOLORS.includes(color))color=HLCOLORS[0];if(tool!=='hl'&&HLCOLORS.includes(color))color=COLORS[0];
-  if(tool!=='sel')selectObj(null);if(tool!=='lasso')setLasso(null);else toast('Contorne a escrita com '+PEN+'. Depois arraste a seleção para mover ou toque na lixeira para apagar.');saveTools();renderBar()};
+  if(tool!=='sel')selectObj(null);if(tool!=='lasso')setLasso(null);else toast('Contorne a escrita com '+PEN+'. Depois arraste para mover, puxe o canto para mudar o tamanho, ou use copiar, recortar e apagar. Para colar, toque na folha com o laço.');saveTools();renderBar()};
 $('colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.col;saveTools();renderBar()};
 $('fingerBtn').onclick=()=>{finger={erase:'draw',draw:'off',off:'erase'}[finger];saveTools();renderBar();toast($('fingerBtn').title.replace(' (toque para mudar)',''))};
 $('size').oninput=e=>{sizes[tool]=+e.target.value;$('sizeOut').textContent=sizes[tool];saveTools();drawPreview()};
@@ -1017,7 +1029,7 @@ function sizeSheet(){
       let ml=el.querySelector('.ml');if(pmg(pg)){if(!ml){ml=document.createElement('div');ml.className='ml';el.insertBefore(ml,t.ol)}ml.style.left=(PAGE*f*sc)+'px'}else if(ml)ml.remove();
       t.bar.style.top=(y+hp)+'px';y+=hp+GAPPX;
       cancelRender(t);t.gen=(t.gen||0)+1;t.done=false;t.fail=false;if(t.on){drawTile(t);renderObjs(t)}});
-    sheet.style.height=y+'px';live.width=live.height=0;placeMargin();placeSel();placeLasso();schedule();
+    sheet.style.height=y+'px';live.width=live.height=0;placeMargin();placeSel();placeLasso();placePaste();schedule();
     if(drawing&&dtile){const nt=tileOf(dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
     return;
   }
@@ -1039,7 +1051,7 @@ function sizeSheet(){
     sheet.appendChild(b);
     const t={pg,i,top:y,h,hp,f,tw,left,el,cnt,ol,bar:b,on:false,paper};y+=hp+GAPPX;return t});
   sheet.style.height=y+'px';
-  live.width=live.height=0;placeMargin();placeSel();placeLasso();
+  live.width=live.height=0;placeMargin();placeSel();placeLasso();placePaste();
   if(drawing&&dtile){const nt=tiles.find(t=>t.pg===dtile.pg);if(nt){dtile=nt;placeLive(nt)}}
 }
 function showTile(t){
@@ -1368,15 +1380,52 @@ async function hwGoogle(ink){let t=0;const tr=ink.map(p=>{const X=[],Y=[],T=[];f
     catch(e){if(e&&e.name==='AbortError')return null}finally{clearTimeout(to)}}
   return null}
 
-/* ---------- laço: contorna traços para mover ou apagar ----------
-   Um traço entra na seleção quando pelo menos metade dos pontos dele fica dentro do contorno. */
+/* ---------- laço: contorna traços para mover, mudar o tamanho, copiar, recortar ou apagar ----------
+   Um traço entra na seleção quando pelo menos metade dos pontos dele fica dentro do contorno.
+   Arrastar dentro da seleção move; puxar a bolinha do canto muda o tamanho (proporcional, a partir do canto de cima à esquerda).
+   Copiar e recortar guardam a escrita enquanto o app está aberto; para colar, toque na folha com o laço (nesta nota ou em outra). */
 let lsel=null; // {pg, ss:[traços], b:[x0,y0,x1,y1] em unidades do conteúdo}
 function lassoBounds(ss){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,m=2;
   ss.forEach(s=>{const p=s.p;m=Math.max(m,(s.t==='hl'?s.w*1.1:s.w*.8)||2);for(let j=0;j<p.length;j+=3){if(p[j]<x0)x0=p[j];if(p[j]>x1)x1=p[j];if(p[j+1]<y0)y0=p[j+1];if(p[j+1]>y1)y1=p[j+1]}});
   return [x0-m-8,y0-m-8,x1+m+8,y1+m+8]}
 function placeLasso(){const b=$('lbox');const t=lsel&&tool==='lasso'&&tileOf(lsel.pg);if(!t||!cur||!cur.pages.includes(lsel.pg)){b.hidden=true;return}
-  const [x0,y0,x1,y1]=lsel.b,k=scale*t.f;b.hidden=false;b.style.left=(t.left+x0*k)+'px';b.style.top=(t.top+y0*k)+'px';b.style.width=((x1-x0)*k)+'px';b.style.height=((y1-y0)*k)+'px'}
-function setLasso(v){lsel=v;placeLasso()}
+  const [x0,y0,x1,y1]=lsel.b,k=scale*t.f;b.hidden=false;b.style.left=(t.left+x0*k)+'px';b.style.top=(t.top+y0*k)+'px';b.style.width=((x1-x0)*k)+'px';b.style.height=((y1-y0)*k)+'px';
+  b.classList.toggle('below',t.top+y0*k<56)} // seleção colada no alto da folha: os botões vão para baixo
+function setLasso(v){lsel=v;placeLasso();hidePaste()}
+const nearLCorner=(t,x,y)=>!!(lsel&&lsel.pg===t.pg&&Math.hypot((x-lsel.b[2])*scale*t.f,(y-lsel.b[3])*scale*t.f)<30);
+// área de transferência do laço: cópia dos traços e o retângulo de onde vieram
+let lclip=null,pasteAt=null;
+const cloneS=s=>({...s,p:s.p.slice()});
+function lassoCopy(){if(!lsel)return false;const ss=lsel.ss.filter(s=>lsel.pg.ink.includes(s));if(!ss.length)return false;lclip={ss:ss.map(cloneS),b:lsel.b.slice()};return true}
+function hidePaste(){pasteAt=null;const b=$('lPaste');if(b)b.hidden=true}
+function showPaste(t,x,y){const k=scale*t.f,b=$('lPaste');pasteAt={pg:t.pg,x,y};b.style.left=(t.left+x*k)+'px';b.style.top=(t.top+y*k)+'px';b.hidden=false}
+function placePaste(){if(!pasteAt)return;const t=tileOf(pasteAt.pg);if(!t||!cur||!cur.pages.includes(pasteAt.pg)||tool!=='lasso'){hidePaste();return}showPaste(t,pasteAt.x,pasteAt.y)}
+// cola com o centro no ponto tocado, sem sair da folha; o que foi colado fica selecionado para mover ou mudar o tamanho
+function lassoPaste(){if(!lclip||!pasteAt||!cur)return;const pg=pasteAt.pg,t=tileOf(pg);if(!t||!cur.pages.includes(pg)){hidePaste();return}
+  const [bx0,by0,bx1,by1]=lclip.b,w=bx1-bx0,h=by1-by0,tot=pTot(pg)/t.f,ph=t.h/t.f;
+  const nx=Math.max(0,Math.min(Math.max(0,tot-w),pasteAt.x-w/2)),ny=Math.max(0,Math.min(Math.max(0,ph-h),pasteAt.y-h/2));
+  const ss=lclip.ss.map(cloneS);shiftStrokes(ss,nx-bx0,ny-by0);ss.forEach(s=>pg.ink.push(s));
+  undoS.push({adds:ss,pg});redoS=[];hidePaste();drawTile(t);setLasso({pg,ss,b:lassoBounds(ss)});touch()}
+$('lPaste').onclick=lassoPaste;
+$('lCopy').onclick=()=>{if(lassoCopy())toast('Copiado. Para colar, toque na folha com o laço.')};
+// mudar o tamanho: tira os traços da página (desenhados por cima, na camada ao vivo) até soltar, como ao mover
+function startLResize(t,x,y,touch){const ink=t.pg.ink,rm=lsel.ss.map(s=>ink.indexOf(s)).filter(i=>i>-1).sort((a,b)=>a-b).map(i=>({i,s:ink[i]}));
+  for(let j=rm.length-1;j>=0;j--)ink.splice(rm[j].i,1);
+  dtile=t;drawing={lrz:true,rm,b0:lsel.b.slice(),f:1,touch};drawTile(t);placeLive(t);drawLResize()}
+function lrzFactor(x,y){const [ax,ay,bx,by]=drawing.b0,vx=bx-ax,vy=by-ay,d=vx*vx+vy*vy||1;
+  const f=((x-ax)*vx+(y-ay)*vy)/d,min=Math.max(.1,24/Math.max(vx,vy,1));return Math.max(min,Math.min(8,f))}
+function drawLResize(){const d=drawing,t=dtile,k=dpr*scale*t.f,[ax,ay]=d.b0;lx.clearRect(0,0,live.width,live.height);lx.save();
+  lx.translate(ax*k,ay*k);lx.scale(d.f,d.f);lx.translate(-ax*k,-ay*k);d.rm.forEach(r=>drawStroke(lx,r.s,0,t.f));lx.restore();
+  lsel.b=[ax,ay,ax+(d.b0[2]-ax)*d.f,ay+(d.b0[3]-ay)*d.f];placeLasso()}
+function scaleStrokes(ss,ax,ay,f){ss.forEach(s=>{const p=s.p;for(let j=0;j<p.length;j+=3){p[j]=Math.round((ax+(p[j]-ax)*f)*10)/10;p[j+1]=Math.round((ay+(p[j+1]-ay)*f)*10)/10}
+  s.w=Math.round(s.w*f*100)/100;bbs.delete(s)})}
+function endLResize(cancel){const d=drawing,pg=dtile.pg,[ax,ay]=d.b0;if(cancel||Math.abs(d.f-1)<.01)d.f=1;
+  const ss=d.rm.map(r=>r.s),before=d.f!==1?ss.map(s=>({p:s.p.slice(),w:s.w})):null;
+  if(before)scaleStrokes(ss,ax,ay,d.f);
+  d.rm.forEach(r=>pg.ink.splice(Math.min(r.i,pg.ink.length),0,r.s));
+  lsel.b=before?lassoBounds(ss):d.b0;lx.clearRect(0,0,live.width,live.height);const t=tileOf(pg);if(t)drawTile(t);placeLasso();
+  if(before){undoS.push({xf:ss,before,after:ss.map(s=>({p:s.p.slice(),w:s.w}))});redoS=[];touch()}}
+const setXf=(ss,v)=>ss.forEach((s,i)=>{s.p=v[i].p.slice();s.w=v[i].w;bbs.delete(s)});
 const inLsel=(t,x,y)=>!!(lsel&&lsel.pg===t.pg&&x>=lsel.b[0]&&x<=lsel.b[2]&&y>=lsel.b[1]&&y<=lsel.b[3]);
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const xi=P[i],yi=P[i+1],xj=P[j],yj=P[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function lassoPick(pg,P){if(P.length<6)return [];
@@ -1398,11 +1447,15 @@ function endLMove(cancel){const d=drawing,pg=dtile.pg;if(cancel||Math.hypot(d.dx
   if(d.dx||d.dy){undoS.push({move:d.rm.map(r=>r.s),dx:d.dx,dy:d.dy});redoS=[];touch()}}
 function endLasso(cancel){const d=drawing,t=tileOf(dtile.pg)||dtile;lx.clearRect(0,0,live.width,live.height);if(cancel)return;
   const ss=lassoPick(t.pg,d.p);setLasso(ss.length?{pg:t.pg,ss,b:lassoBounds(ss)}:null);
+  if(!ss.length&&lclip){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const P=d.p;for(let i=0;i<P.length;i+=2){x0=Math.min(x0,P[i]);x1=Math.max(x1,P[i]);y0=Math.min(y0,P[i+1]);y1=Math.max(y1,P[i+1])}
+    if(x1-x0<20&&y1-y0<20){showPaste(t,P[0],P[1]);return}} // um toque (não um contorno): oferece colar ali
   if(!ss.length&&d.p.length>12)toast('Nada selecionado. Contorne a escrita com o laço.')}
-$('lDel').onclick=()=>{if(!lsel)return;const pg=lsel.pg,ink=pg.ink;
+function lassoDelete(msg){if(!lsel)return;const pg=lsel.pg,ink=pg.ink;
   const rm=lsel.ss.map(s=>ink.indexOf(s)).filter(i=>i>-1).sort((a,b)=>b-a).map(i=>({pg,s:ink.splice(i,1)[0],i}));setLasso(null);if(!rm.length)return;
   const a={del:rm};undoS.push(a);redoS=[];touch();const t=tileOf(pg);if(t)drawTile(t);
-  const n=cur;toast('Escrita apagada','Desfazer',()=>{const i=undoS.indexOf(a);if(i<0||cur!==n)return;undoS.splice(i,1);undoErase(rm);touch();redraw()})};
+  const n=cur;toast(msg,'Desfazer',()=>{const i=undoS.indexOf(a);if(i<0||cur!==n)return;undoS.splice(i,1);undoErase(rm);touch();redraw()})}
+$('lDel').onclick=()=>lassoDelete('Escrita apagada');
+$('lCut').onclick=()=>{if(lassoCopy())lassoDelete('Recortado. Para colar, toque na folha com o laço.')};
 
 /* ---------- caneta, dedo e rolagem com dois dedos ---------- */
 let drawing=null,dtile=null,undoS=[],redoS=[],pid=null;
@@ -1461,7 +1514,7 @@ const downT=new Set();let tBlock=false,t1At=0;
 function cancelTouchDraw(){if(!(drawing&&drawing.touch))return;
   if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
   if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
-  if(drawing.lmove)endLMove(true);if(drawing.lasso)endLasso(true);
+  if(drawing.lmove)endLMove(true);if(drawing.lrz)endLResize(true);if(drawing.lasso)endLasso(true);
   lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null}
 // por que a página rolou por último (para o diagnóstico)
 let scrWhy='',scrWhyAt=0;const why=w=>{scrWhy=w;scrWhyAt=Date.now()};
@@ -1578,7 +1631,7 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')stopFling()
 scrollEl.addEventListener('scroll',()=>{if(mEdit)placeMargin()},{passive:true});
 
 sheet.addEventListener('pointerdown',e=>{
-  if(!cur||drawing||e.target.closest('.pgbar,.miss,.selbtn'))return;
+  if(!cur||drawing||e.target.closest('.pgbar,.miss,.selbtn,.lpaste'))return;
   const isPen=e.pointerType==='pen'||e.pointerType==='mouse';
   if(e.pointerType==='pen')lastPen=Date.now();
   if(!isPen){
@@ -1594,7 +1647,8 @@ sheet.addEventListener('pointerdown',e=>{
     if(!o){selectObj(null);pid=null;return}
     selectObj({pg:t.pg,o});dtile=t;drawing={sel:true,rz,o,x0:x,y0:y,orig:{...o},touch:!isPen};return}
   const side=(e.buttons&32)||((e.buttons&2)&&e.pointerType==='pen');
-  if(tool==='lasso'&&!side){const [x,y]=ptOn(e,t);
+  if(tool==='lasso'&&!side){const [x,y]=ptOn(e,t);hidePaste();
+    if(nearLCorner(t,x,y)){startLResize(t,x,y,!isPen);return}     // bolinha do canto: muda o tamanho (caneta ou dedo)
     if(inLsel(t,x,y)){startLMove(t,x,y,!isPen);return}           // dentro da seleção: arrasta (caneta ou dedo)
     setLasso(null);
     if(isPen||finger==='draw'){dtile=t;drawing={lasso:true,p:[x,y],touch:!isPen};placeLive(t);return}}
@@ -1610,6 +1664,7 @@ sheet.addEventListener('pointermove',e=>{
   if(drawing.er){evs.forEach(v=>eraseAt(v));return}
   if(drawing.lasso){const P=drawing.p;evs.forEach(v=>{const q=ptOn(v,dtile);if(Math.hypot(q[0]-P[P.length-2],q[1]-P[P.length-1])>2)P.push(q[0],q[1])});drawLassoPath();return}
   if(drawing.lmove){const [x,y]=ptOn(e,dtile);drawing.dx=x-drawing.x0;drawing.dy=y-drawing.y0;drawLMove();return}
+  if(drawing.lrz){const [x,y]=ptOn(e,dtile);drawing.f=lrzFactor(x,y);drawLResize();return}
   if(drawing.sel){const [x,y]=ptOn(e,dtile),d=drawing,o=d.o,g=d.orig,tot=pTot(dtile.pg)/dtile.f;
     if(d.rz){const w=Math.max(40,Math.min(tot*1.5,g.w+(x-d.x0)));o.w=Math.round(w);o.h=Math.round(w*g.h/g.w)}
     else{o.x=Math.round(Math.max(-g.w*.8,Math.min(tot-g.w*.2,g.x+x-d.x0)));o.y=Math.round(Math.max(-g.h*.8,Math.min(dtile.h/dtile.f-g.h*.2,g.y+y-d.y0)))}
@@ -1637,6 +1692,7 @@ function endStroke(e){
   if(drawing.sel){const o=drawing.o,g=drawing.orig;if(o.x!==g.x||o.y!==g.y||o.w!==g.w)touch()}
   else if(drawing.lasso)endLasso(false);
   else if(drawing.lmove)endLMove(false);
+  else if(drawing.lrz)endLResize(false);
   else if(drawing.er){if(drawing.removed.length){undoS.push({del:drawing.removed});redoS=[];touch()}}
   else commitStroke();
   drawing=null;pid=null;dtile=null;
@@ -1647,7 +1703,7 @@ sheet.addEventListener('pointercancel',e=>{
   if(drawing&&e.pointerId===pid&&drawing.touch){
     if(drawing.er&&drawing.removed.length){undoErase(drawing.removed);redraw()}
     if(drawing.sel){Object.assign(drawing.o,drawing.orig);const im=objEl(dtile.pg,drawing.o);if(im)styleObj(im,drawing.o,dtile.f);placeSel()}
-    if(drawing.lmove)endLMove(true);if(drawing.lasso)endLasso(true);
+    if(drawing.lmove)endLMove(true);if(drawing.lrz)endLResize(true);if(drawing.lasso)endLasso(true);
     lx.clearRect(0,0,live.width,live.height);drawing=null;pid=null;dtile=null;return}
   endStroke(e)});
 function eraseAt(e){
@@ -1657,11 +1713,12 @@ function eraseAt(e){
   if(hit)drawTile(t);
 }
 $('iUndo').onclick=()=>{const a=undoS.pop();if(!a)return;
-  if(a.add){const i=a.pg.ink.lastIndexOf(a.add);if(i>-1)a.pg.ink.splice(i,1)}else if(a.move)shiftStrokes(a.move,-a.dx,-a.dy);else undoErase(a.del);
+  if(a.add){const i=a.pg.ink.lastIndexOf(a.add);if(i>-1)a.pg.ink.splice(i,1)}else if(a.adds)a.adds.forEach(s=>{const i=a.pg.ink.lastIndexOf(s);if(i>-1)a.pg.ink.splice(i,1)})
+  else if(a.move)shiftStrokes(a.move,-a.dx,-a.dy);else if(a.xf)setXf(a.xf,a.before);else undoErase(a.del);
   setLasso(null);redoS.push(a);touch();redraw();sizeTitle();if(a.pg===cur.tt||(a.del&&a.del.some(d=>d.pg===cur.tt)))hwSoon()};
 $('iRedo').onclick=()=>{const a=redoS.pop();if(!a)return;
   setLasso(null);
-  if(a.add)a.pg.ink.push(a.add);else if(a.move)shiftStrokes(a.move,a.dx,a.dy);else a.del.forEach(d=>{const i=d.pg.ink.indexOf(d.s);if(i>-1)d.pg.ink.splice(i,1)});
+  if(a.add)a.pg.ink.push(a.add);else if(a.adds)a.adds.forEach(s=>a.pg.ink.push(s));else if(a.move)shiftStrokes(a.move,a.dx,a.dy);else if(a.xf)setXf(a.xf,a.after);else a.del.forEach(d=>{const i=d.pg.ink.indexOf(d.s);if(i>-1)d.pg.ink.splice(i,1)});
   undoS.push(a);touch();redraw();sizeTitle();if(a.pg===cur.tt||(a.del&&a.del.some(d=>d.pg===cur.tt)))hwSoon()};
 
 /* ---------- configurar página ---------- */

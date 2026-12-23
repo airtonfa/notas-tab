@@ -1,5 +1,5 @@
 // Notas — service worker: funciona offline depois da primeira abertura
-const C = 'notas-v27';
+const C = 'notas-v28';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './drive.js'];
 // Leitor de PDF, gerador de PDF e fontes: baixados já na instalação, para o primeiro PDF abrir mesmo sem internet.
 // Se a internet falhar nessa hora, a instalação segue e eles entram no cache na primeira vez que forem usados.
