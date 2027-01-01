@@ -1,6 +1,6 @@
 // Notas — service worker: funciona offline depois da primeira abertura
-const C = 'notas-v28';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './drive.js'];
+const C = 'notas-v29';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './drive.js', './sync.js', './qrcode.js'];
 // Leitor de PDF, gerador de PDF e fontes: baixados já na instalação, para o primeiro PDF abrir mesmo sem internet.
 // Se a internet falhar nessa hora, a instalação segue e eles entram no cache na primeira vez que forem usados.
 const LIBS = [
@@ -43,13 +43,15 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Cópia no Drive (drive.js): rede primeiro, como a página, para pegar as correções sem esperar nova versão do cache
-  if (url.origin === location.origin && url.pathname.endsWith('/drive.js')) {
+  // Cópia no Drive (drive.js) e notas compartilhadas (sync.js): rede primeiro, como a página, para pegar as correções sem esperar nova versão do cache
+  const js = url.origin === location.origin && (/\/(drive|sync)\.js$/.exec(url.pathname) || [])[1];
+  if (js) {
+    const key = './' + js + '.js';
     e.respondWith(
       fetch(req).then(r => {
-        if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put('./drive.js', copy)); }
+        if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put(key, copy)); }
         return r;
-      }).catch(() => caches.match('./drive.js'))
+      }).catch(() => caches.match(key))
     );
     return;
   }

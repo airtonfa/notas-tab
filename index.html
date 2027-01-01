@@ -38,6 +38,7 @@ svg.i{width:24px;height:24px;fill:currentColor;vertical-align:middle;flex:none}
 <!-- ícones: Material Symbols (Google Fonts Icons), embutidos para funcionar offline -->
 <symbol id="i-m-fit" viewBox="0 -960 960 960"><path d="m143-100-43-43 147-147H120v-60h230v230h-60v-127L143-100Zm674 0L670-247v127h-60v-230h230v60H713l147 147-43 43ZM120-610v-60h127L100-817l43-43 147 147v-127h60v230H120Zm490 0v-230h60v127l148-148 43 43-148 148h127v60H610Z"/></symbol>
 <symbol id="i-m-exp" viewBox="0 -960 960 960"><path d="M140-160q-24.75 0-42.37-17.63Q80-195.25 80-220v-520q0-24.75 17.63-42.38Q115.25-800 140-800h680q24.75 0 42.38 17.62Q880-764.75 880-740v520q0 24.75-17.62 42.37Q844.75-160 820-160H140Zm0-60h110v-520H140v520Zm170 0h340v-520H310v520Zm400 0h110v-520H710v520ZM310-740v520-520Z"/></symbol>
+<symbol id="i-share" viewBox="0 -960 960 960"><path d="M720-80q-50 0-85-35t-35-85q0-7 1-14.5t3-13.5L322-392q-17 15-38 23.5t-44 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q23 0 44 8.5t38 23.5l282-164q-2-6-3-13.5t-1-14.5q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-23 0-44-8.5T638-672L356-508q2 6 3 13.5t1 14.5q0 7-1 14.5t-3 13.5l282 164q17-15 38-23.5t44-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-640q17 0 28.5-11.5T760-760q0-17-11.5-28.5T720-800q-17 0-28.5 11.5T680-760q0 17 11.5 28.5T720-720ZM240-440q17 0 28.5-11.5T280-480q0-17-11.5-28.5T240-520q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T240-440Zm480 280q17 0 28.5-11.5T760-200q0-17-11.5-28.5T720-240q-17 0-28.5 11.5T680-200q0 17 11.5 28.5T720-160Z"/></symbol>
 <symbol id="i-done" viewBox="0 -960 960 960"><path d="M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z"/></symbol>
 <symbol id="i-plus" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
 <symbol id="i-pen" viewBox="0 -960 960 960"><path d="M160-120v-128l571-571q11-11 22.5-16t24.5-5q12 0 23.5 5t22.5 16l35 35q11 10 16 21.5t5 24.5q0 12-5 24t-16 23L288-120H160Zm60-60h44l446-446-22-22-22-22-446 446v44Zm601-557-44-44 44 44Zm-133 89-22-22 44 44-22-22ZM560-120q78 0 139-36.5T760-260q0-40-29.5-73.5T638-386l-47 47q50 12 79.5 34t29.5 45q0 32-40.5 56T560-180q-12 0-21 8.5t-9 21.5q0 12 9 21t21 9ZM240-414l48-48q-54-13-81-27.5T180-520q0-16 21.5-30.5T290-590q83-31 111.5-59.5T430-719q0-56-41-88.5T280-840q-42 0-76 14.5T153-789q-8 9-7.5 21t11.5 20q10 8 22.5 6.5T200-751q15-15 34-22t46-7q46 0 68 18t22 43q0 20-19 35t-85 39q-94 34-120 62t-26 63q0 32 28 62t92 44Z"/></symbol>
@@ -680,11 +681,13 @@ function ttSVG(n){const key=n.id+':'+n.updated;let v=ttCache.get(key);if(v)retur
   if(ttCache.size>300)ttCache.clear();ttCache.set(key,v);return v}
 const narrowMQ=matchMedia('(max-width:760px)');
 const PINSVG='<svg class="i"><use href="#i-pin"/></svg>';
+// nota compartilhada entre aparelhos (sync.js)
+const SHSVG='<svg class="i" aria-label="Compartilhada"><use href="#i-share"/></svg>',shMark=n=>window.NotasSync&&NotasSync.isShared(n.id)?SHSVG:'';
 const titleHTML=n=>hasTT(n)?`<b class="hwt" aria-label="${esc(n.title||'Título escrito à mão')}">${ttSVG(n)}</b>`:`<b>${esc(n.title||'Sem título')}</b>`;
 // card da página principal: miniatura da primeira página (ou o começo do texto, se a nota não tem folhas)
 function cardHTML(n){const pg=n.pages&&n.pages[0],url=pg?thumbFor(n):null;
   const th=pg?`<span class="th"><img data-th="${esc(n.id)}" alt="" ${url?`src="${url}"`:'hidden'}></span>`:`<span class="th tx">${esc((n.txt||'').slice(0,260))||'Vazia'}</span>`;
-  return `<button class="card ${cur&&cur.id===n.id?'on':''}${isSel(n)}" data-id="${esc(n.id)}">${CK}${th}${titleHTML(n)}<small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${n.folder?' · '+esc(n.folder):''}</small></button>`}
+  return `<button class="card ${cur&&cur.id===n.id?'on':''}${isSel(n)}" data-id="${esc(n.id)}">${CK}${th}${titleHTML(n)}<small>${n.pinned?PINSVG:''}${shMark(n)}${esc(fmt(n.updated))}${n.folder?' · '+esc(n.folder):''}</small></button>`}
 const CK='<span class="ck" aria-hidden="true">✓</span>',isSel=n=>selMode&&sel.has(n.id)?' sel':'';
 function renderList(){
   const v=visible(),home=!$('app').classList.contains('editing'),cards=home&&narrowMQ.matches;
@@ -692,7 +695,7 @@ function renderList(){
   $('list').classList.toggle('sm',selMode);$('grid').classList.toggle('sm',selMode);
   const empty=`<div class="empty">${q?'Nada encontrado para essa busca.':folder==='trash'?'A lixeira está vazia.':'Nenhuma nota aqui ainda. Toque em Criar para começar.'}</div>`;
   $('list').classList.toggle('cards',cards);
-  $('list').innerHTML=v.length?(cards?v.map(cardHTML).join(''):v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}${isSel(n)}" data-id="${esc(n.id)}">${CK}${titleHTML(n)}<p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?PINSVG:''}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')):empty;
+  $('list').innerHTML=v.length?(cards?v.map(cardHTML).join(''):v.map(n=>`<button class="it ${cur&&cur.id===n.id?'on':''}${isSel(n)}" data-id="${esc(n.id)}">${CK}${titleHTML(n)}<p>${esc((n.txt||'').slice(0,160))||esc(describe(n))||'Vazia'}</p><small>${n.pinned?PINSVG:''}${shMark(n)}${esc(fmt(n.updated))}${hasInk(n)?' · <svg class="i"><use href="#i-pen"/></svg>':''}${n.folder?' · '+esc(n.folder):''}</small></button>`).join('')):empty;
   $('homeT').textContent=folder==='all'?'Todas as notas':folder==='pin'?'Fixadas':folder==='trash'?'Lixeira':folder.slice(2);
   if(home&&!narrowMQ.matches)$('grid').innerHTML=v.length?v.map(cardHTML).join(''):empty;
   selBar();
@@ -859,11 +862,12 @@ function openNote(id,keepScroll){
   stopFling();undoS=[];redoS=[];layoutKey='';selObj=null;lsel=null;
   if(!keepScroll){$('scroll').scrollTop=0;setMode(cur.pages.length&&!cur.html?'ink':'text')}
   else edVis();
-  sizeSheet();sizeTitle();renderList();renderBar();
+  sizeSheet();sizeTitle();renderList();renderBar();emit('aberta',cur.id);
 }
 function touch(){if(!cur)return;$('meta').textContent='Editada '+fmt(Date.now());persist(cur);renderListSoon()}
 let rl;const renderListSoon=()=>{clearTimeout(rl);rl=setTimeout(renderList,300)};
 $('ttl').oninput=()=>{lastInput=Date.now();cur.title=$('ttl').value;cur.ttAuto=false;touch()};
+let composing=false;$('ed').addEventListener('compositionstart',()=>composing=true);$('ed').addEventListener('compositionend',()=>composing=false);
 $('ed').oninput=()=>{lastInput=Date.now();cur.html=$('ed').innerHTML;cur.txt=$('ed').innerText.replace(/\s+/g,' ').trim();touch()};
 $('noteFolder').onchange=e=>{cur.folder=e.target.value;$('meta').textContent='Editada '+fmt(Date.now());persistMeta(cur);renderList()};
 $('back').onclick=()=>leaveNote();
@@ -1395,7 +1399,7 @@ function setLasso(v){lsel=v;placeLasso();hidePaste()}
 const nearLCorner=(t,x,y)=>!!(lsel&&lsel.pg===t.pg&&Math.hypot((x-lsel.b[2])*scale*t.f,(y-lsel.b[3])*scale*t.f)<30);
 // área de transferência do laço: cópia dos traços e o retângulo de onde vieram
 let lclip=null,pasteAt=null;
-const cloneS=s=>({...s,p:s.p.slice()});
+const cloneS=s=>{const c={...s,p:s.p.slice()};delete c.id;return c}; // a cópia é um traço novo (sem o id do original)
 function lassoCopy(){if(!lsel)return false;const ss=lsel.ss.filter(s=>lsel.pg.ink.includes(s));if(!ss.length)return false;lclip={ss:ss.map(cloneS),b:lsel.b.slice()};return true}
 function hidePaste(){pasteAt=null;const b=$('lPaste');if(b)b.hidden=true}
 function showPaste(t,x,y){const k=scale*t.f,b=$('lPaste');pasteAt={pg:t.pg,x,y};b.style.left=(t.left+x*k)+'px';b.style.top=(t.top+y*k)+'px';b.hidden=false}
@@ -1935,7 +1939,60 @@ $('bImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFi
 $('bPaste').onclick=()=>{const t=$('bTxt');if(t.hidden){t.hidden=false;t.placeholder='Cole aqui o backup e toque de novo em Colar';t.focus()}else{try{importData(JSON.parse(t.value))}catch(e){toast('Esse texto não é um backup válido')}}};
 
 /* ---------- cópia no Google Drive (drive.js) ---------- */
-window.NotasApp={notes:()=>notes,folders:()=>meta.folders,curId:()=>cur&&cur.id,flushNow,backupBlob,buildPdf,lastEdit,bakDue,toast,ask,exporting:()=>exporting};
+window.NotasApp={notes:()=>notes,folders:()=>meta.folders,curId:()=>cur&&cur.id,flushNow,backupBlob,buildPdf,lastEdit,bakDue,toast,ask,exporting:()=>exporting,
+  // notas compartilhadas (sync.js)
+  kvGet:k=>idb?idbGet(k):Promise.resolve(null),kvPut:(k,v)=>idb?idbPut(k,v):Promise.resolve(false),kvDel:k=>{if(idb)idbDel(k)},
+  srcBytes,storeSrc,applyRemote,applying:()=>applyingRemote,saveQuiet,open:id=>{if(notes[id]){if(selMode)setSel(false);openNote(id)}},
+  refreshList:()=>renderListSoon(),refreshFiles:id=>{if(cur&&cur.id===id){document.querySelectorAll('.miss').forEach(x=>x.remove());tiles.forEach(t=>{t.done=false;t.fail=false});layoutKey='';sizeSheet()}dropThumb(id);renderListSoon()}};
+
+/* ---------- nota compartilhada: o que chegou de outro aparelho entra na nota aberta, sem trocar os objetos
+   (a página na tela, o desfazer e o laço continuam apontando para as mesmas páginas e traços) ---------- */
+let applyingRemote=false;
+// ids novos nos traços: grava neste aparelho sem avisar o Drive (o conteúdo não mudou)
+function saveQuiet(id){const n=notes[id];if(!n)return;n.updated=Math.max(Date.now(),(n.updated||0)+1);saveLocal()}
+function htmlText(h){const d=document.createElement('div');d.innerHTML=sanitize(h||'');return (d.innerText||d.textContent||'').replace(/\s+/g,' ').trim()}
+function caretGet(el){const s=getSelection();if(!s.rangeCount||!el.contains(s.anchorNode))return null;const r=document.createRange();r.setStart(el,0);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length}
+function caretSet(el,off){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,left=off;
+  while((n=w.nextNode())){if(left<=n.length){const r=document.createRange();r.setStart(n,left);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}left-=n.length}
+  const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function fillInk(arr,list,pool){ // troca o conteúdo da lista mantendo os traços que já existiam (mesmo id = mesmo traço)
+  const next=list.map(s=>pool.get(s.id)||s);arr.length=0;next.forEach(s=>arr.push(s));return arr}
+function applyRemote(id,R){
+  const n0=notes[id];
+  if(n0&&cur===n0&&(drawing||composing||tdraw||pinching||mdrag))return false; // no meio de um traço: espera
+  const n=n0||(notes[id]={id,v:3,title:'',html:'',txt:'',pages:[],srcs:{},setup:{...defSetup},mg:null,paper:'lined',folder:'',created:Date.now(),updated:0});
+  const oldHtml=n.html,oldTitle=n.title,oldKey=JSON.stringify([n.setup,n.paper,n.mg]);
+  for(const k in R.f){if(R.f[k]===undefined)delete n[k];else n[k]=R.f[k]}
+  n.srcs=R.srcs||{};
+  const pool=new Map(),pages=new Map();
+  (n.pages||[]).forEach(p=>{pages.set(p.id,p);(p.ink||[]).forEach(s=>s.id&&pool.set(s.id,s))});
+  if(n.tt)(n.tt.ink||[]).forEach(s=>s.id&&pool.set(s.id,s));
+  const np=R.pages.map(rp=>{const p=pages.get(rp.id)||{id:rp.id,ink:[]};
+    Object.keys(p).forEach(k=>{if(k!=='id'&&k!=='ink'&&k!=='objs'&&!(k in rp))delete p[k]});
+    for(const k in rp)if(k!=='id'&&k!=='ink'&&k!=='objs')p[k]=rp[k];
+    fillInk(p.ink||(p.ink=[]),rp.ink,pool);
+    if(rp.objs){const old=new Map((p.objs||[]).map(o=>[o.id,o]));const a=p.objs||(p.objs=[]);a.length=0;
+      rp.objs.forEach(o=>{const x=old.get(o.id);if(x){Object.keys(x).forEach(k=>{if(!(k in o))delete x[k]});Object.assign(x,o);a.push(x)}else a.push(o)})}
+    else if(p.objs)p.objs.length=0;
+    return p});
+  if(!n.pages)n.pages=[];n.pages.length=0;np.forEach(p=>n.pages.push(p));
+  if(R.tt&&(R.tt.ink.length||n.tt)){n.tt=n.tt||{ink:[]};fillInk(n.tt.ink||(n.tt.ink=[]),R.tt.ink,pool)}
+  if(n.html!==oldHtml||!n0)n.txt=htmlText(n.html);
+  if(n.folder&&!meta.folders.includes(n.folder)){meta.folders.push(n.folder);saveMeta();renderFolders()}
+  mig(n);
+  applyingRemote=true;try{persist(n)}finally{applyingRemote=false}
+  if(cur===n){
+    const t=$('ttl');if(document.activeElement!==t)t.value=n.title||'';else if(n.title!==oldTitle&&t.value!==n.title){const p=t.selectionStart;t.value=n.title||'';try{t.setSelectionRange(p,p)}catch(e){}}
+    if(n.html!==oldHtml){const ed=$('ed');if(document.activeElement===ed){const c=caretGet(ed);ed.innerHTML=sanitize(n.html);if(c!=null)caretSet(ed,c)}else ed.innerHTML=sanitize(n.html)}
+    $('noteFolder').value=n.folder||'';$('meta').textContent=(n.trashed?'Na lixeira · ':'')+'Editada '+fmt(n.updated);
+    if(lsel){lsel.ss=lsel.ss.filter(s=>lsel.pg.ink.includes(s));if(!lsel.ss.length||!n.pages.includes(lsel.pg))setLasso(null);else{lsel.b=lassoBounds(lsel.ss);placeLasso()}}
+    if(selObj&&!(n.pages.includes(selObj.pg)&&(selObj.pg.objs||[]).includes(selObj.o)))selectObj(null);
+    bbs=new WeakMap();
+    if(JSON.stringify([n.setup,n.paper,n.mg])!==oldKey)layoutKey='';
+    edVis();sizeSheet();tiles.forEach(t=>{if(t.on)renderObjs(t)});redraw();sizeTitle();renderBar();
+  }
+  renderListSoon();return true;
+}
 
 /* ---------- início ---------- */
 if(!(window.claude&&claude.use)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
@@ -1955,10 +2012,13 @@ if(!Object.keys(notes).length){
   n.txt='Como usar no '+(IOS?'iPad':'Galaxy Tab')+' Abrir o app Escrever na folha abaixo com '+PEN;notes[n.id]=n;saveLocal();
 }
 renderFolders();renderList();renderBar();placeBar();bakDue();
+// voltou da página do Google (tablet): abre de novo a nota que estava aberta
+try{const r=JSON.parse(localStorage.getItem('notas-reabrir')||'null');if(r&&notes[r.id]&&Date.now()-r.at<15*60000&&!location.hash.startsWith('#nota=')){localStorage.removeItem('notas-reabrir');openNote(r.id)}}catch(e){}
 connect();
 })();
 }
 </script>
 <script src="drive.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

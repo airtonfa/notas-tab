@@ -41,6 +41,9 @@ if(!cfg.ids||typeof cfg.ids!=='object')cfg.ids={};
 if(!cfg.loc||typeof cfg.loc!=='object')cfg.loc={}; // em que subpasta está cada arquivo de nota (md:/pdf:<id>)
 const saveCfg=()=>sv(CFG,cfg),savePend=()=>sv(PEND,pend),saveSt=()=>sv(ST,st);
 const on=()=>!!(configured()&&cfg.on&&cfg.folder&&cfg.folder.id);
+// conta conectada (com ou sem a cópia automática): as notas compartilhadas (sync.js) usam o mesmo acesso
+const linked=()=>!!(configured()&&(on()||cfg.linked));
+const syncWants=()=>!!(window.NotasSync&&NotasSync.wantsAuth());
 const $=s=>document.getElementById(s);
 const err=(code,msg)=>Object.assign(new Error(msg||code),{code});
 
@@ -78,10 +81,11 @@ async function goGoogle(kind){ // connect: escolhe a conta | reconnect: com a pe
   const a=new Uint8Array(16);crypto.getRandomValues(a);
   const state=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
   sv(RD,{state,kind,at:Date.now()});
+  try{const c=A.curId&&A.curId(),r=ld('notas-reabrir',null);if(c&&!(r&&Date.now()-r.at<60000))sv('notas-reabrir',{id:c,at:Date.now()})}catch(e){} // volta para a mesma nota
   cfg.autoAt=Date.now();saveCfg();
   try{await A.flushNow()}catch(e){}
   const p=new URLSearchParams({client_id:G.clientId,redirect_uri:BACK,response_type:'token',scope:SCOPE,include_granted_scopes:'true',state});
-  if(kind==='connect')p.set('prompt','select_account');
+  if(kind==='connect'||kind==='link')p.set('prompt','select_account');
   else{if(kind==='renew')p.set('prompt','none');if(cfg.email)p.set('login_hint',cfg.email)}
   (G.go||(u=>location.assign(u)))('https://accounts.google.com/o/oauth2/v2/auth?'+p.toString());
   return new Promise(()=>{}); // a página sai daqui e volta pelo endereço do app
@@ -365,11 +369,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 addEventListener('online',()=>soon(2000));
 addEventListener('offline',()=>render());
 setInterval(()=>{if(hasWork())soon(0)},10*60000);
-if(on()&&!viaPage()){soon(8000);loadScript('https://accounts.google.com/gsi/client').catch(()=>{})} // já carregado, para a janela do Google abrir no próximo toque
-else if(on())soon(8000);
+if(on())soon(8000);
+if(linked()&&!viaPage())loadScript('https://accounts.google.com/gsi/client').catch(()=>{}); // já carregado, para a janela do Google abrir no próximo toque
 // no tablet: ao abrir o app com o acesso vencido, vai ao Google e volta sozinho (sem tela, se o Google deixar)
 function autoRenew(){
-  if(!viaPage()||!on()||tokOk()||!navigator.onLine||!hasWork())return;
+  if(!viaPage()||!linked()||tokOk()||!navigator.onLine||!(hasWork()||syncWants()))return;
   if(cfg.autoFail&&Date.now()-cfg.autoFail<6*36e5)return; // o Google pediu a pessoa: espera o Reconectar
   if(cfg.autoAt&&Date.now()-cfg.autoAt<10*60000)return;
   goGoogle('renew').catch(()=>{});
@@ -377,11 +381,41 @@ function autoRenew(){
 // acesso vencido: renova no próximo toque de dedo fora da área de escrita (nunca com a caneta, nunca no meio da escrita)
 const WRITING='.page,#sheetw,#ed,canvas,.tink';
 document.addEventListener('pointerup',e=>{
-  if(!on()||tokOk()||viaPage()||e.pointerType==='pen'||!navigator.onLine)return;
-  if(e.target&&e.target.closest&&e.target.closest(WRITING+',#drv,#bak'))return;
-  if(!hasWork()||Date.now()-lastTry<10*60000)return;
-  renew().then(()=>soon(300),()=>render());
+  if(!linked()||tokOk()||viaPage()||e.pointerType==='pen'||!navigator.onLine)return;
+  if(e.target&&e.target.closest&&e.target.closest(WRITING+',#drv,#bak,#shDlg,#syRe'))return;
+  if(!(hasWork()||syncWants())||Date.now()-lastTry<10*60000)return;
+  renew().then(()=>{soon(300);signal()},()=>render());
 },true);
+
+/* ---------- para as notas compartilhadas (sync.js) ---------- */
+// avisa que a conta acabou de ser conectada ou reconectada
+function signal(){try{dispatchEvent(new Event('notas:google'))}catch(e){}}
+// conectar só a conta Google, sem ligar a cópia automática (o computador, por exemplo)
+async function link(){
+  cfg.connTry=Date.now();saveCfg();
+  if(viaPage())return goGoogle('link');
+  await askToken(true);
+  await finishLink();
+}
+async function finishLink(){
+  cfg.linked=true;cfg.connErr=null;cfg.needAuth=false;saveCfg();
+  try{const u=await json(API+'about?fields=user(emailAddress)');cfg.email=u.user&&u.user.emailAddress||cfg.email||'';saveCfg()}catch(e){}
+  render();A.toast('Conta Google conectada'+(cfg.email?': '+cfg.email:''));signal();
+}
+// envia um arquivo (novo, ou por cima do mesmo id); devolve os campos pedidos (id, version)
+async function upload(id,m,blob,tipo,fields){
+  fields=fields||'id';
+  if(blob.size<=5*1024*1024){
+    const b='notas'+Math.random().toString(36).slice(2),mm=id?Object.assign({},m):Object.assign({mimeType:tipo},m);
+    if(id)delete mm.parents;
+    const mp=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(mm)+'\r\n--'+b+'\r\nContent-Type: '+tipo+'\r\n\r\n',blob,'\r\n--'+b+'--'],{type:'multipart/related; boundary='+b});
+    return json((id?UP+'/'+id:UP)+'?uploadType=multipart&fields='+encodeURIComponent(fields),{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});
+  }
+  const mm=Object.assign({},m);if(id)delete mm.parents;else mm.mimeType=tipo;
+  const s=await call((id?UP+'/'+id:UP)+'?uploadType=resumable&fields='+encodeURIComponent(fields),{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':tipo,'X-Upload-Content-Length':String(blob.size)},body:JSON.stringify(mm)});
+  const loc=s.headers.get('Location');if(!loc)throw err('http','sem endereço de envio');
+  return json(loc,{method:'PUT',headers:{'Content-Type':tipo},body:blob});
+}
 
 /* ---------- tela ---------- */
 const BTN='border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;font-weight:600';
@@ -427,7 +461,7 @@ function info(){
 function syncLine(){
   const s=$('sync');if(!s||!configured())return;
   let x=$('drvSync');if(!x){x=document.createElement('span');x.id='drvSync';s.appendChild(x)}
-  x.textContent=!on()?'· Drive desligado'
+  x.textContent=!on()?(cfg.linked?'· Cópia no Drive desligada':'· Drive desligado')
     :cfg.err&&(!cfg.ok||cfg.err.at>cfg.ok)?'· Drive com erro (veja em Backup)'
     :!tokOk()&&cfg.needAuth&&hasWork()?'· Drive: toque em Reconectar no Backup'
     :pendingCount()&&!cfg.ok?'· Drive: enviando…'
@@ -486,13 +520,15 @@ async function finishConnect(){
   const f=await pickFolder();
   if(f===false){cfg.connTry=0;saveCfg();render();A.toast('Cópia no Drive não foi ligada: faltou o nome da pasta');return} // fechou sem escolher
   await useFolder(f);
+  cfg.linked=true;saveCfg();signal();
 }
 // voltou da página do Google
 async function afterReturn(b){
   if(b.ok){
     lastTry=Date.now();cfg.needAuth=false;cfg.autoFail=0;saveCfg();
-    if(b.kind==='connect'||!on())await finishConnect();
-    else{render();if(b.kind!=='renew')A.toast('Drive reconectado');soon(300)}
+    if(b.kind==='link'){await finishLink();return}
+    if(b.kind==='connect'||(!on()&&!cfg.linked))await finishConnect();
+    else{render();if(b.kind!=='renew')A.toast(on()?'Drive reconectado':'Conta Google reconectada');soon(300);signal()}
     return;
   }
   if(b.kind==='renew'){cfg.autoFail=Date.now();cfg.needAuth=true;saveCfg();render();return} // o Google quer a pessoa: fica o Reconectar
@@ -514,12 +550,12 @@ function build(){
   const busyBtn=async(b,f)=>{b.disabled=true;try{await f()}catch(e){A.toast(failMsg(e))}finally{b.disabled=false;render()}};
   if(viaPage())$('drvRe').textContent='Reconectar';
   $('drvSet').onclick=e=>busyBtn(e.currentTarget,async()=>{try{await connect()}catch(x){noteFail(x);throw x}});
-  $('drvRe').onclick=e=>busyBtn(e.currentTarget,async()=>{await renew();A.toast('Drive reconectado');soon(300)});
+  $('drvRe').onclick=e=>busyBtn(e.currentTarget,async()=>{await renew();A.toast('Drive reconectado');soon(300);signal()});
   $('drvPick').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!tokOk())await renew();const f=await pickFolder();if(f)await useFolder(f)});
   $('drvNow').onclick=e=>busyBtn(e.currentTarget,async()=>{if(!navigator.onLine){A.toast('Sem internet agora');return}
     if(!tokOk())await renew();A.toast('Enviando para o Drive…');soon(0)});
   $('drvOff').onclick=async()=>{if(await A.ask('Desconectar do Google Drive?','O que já está no Drive continua lá. As notas novas ficam só neste tablet.',false,'Desconectar',true)){
-    cfg.on=false;cfg.needAuth=false;saveCfg();
+    cfg.on=false;cfg.linked=false;cfg.needAuth=false;saveCfg();
     try{if(tok&&window.google&&google.accounts)google.accounts.oauth2.revoke(tok.access,()=>{});
       else if(tok)fetch('https://oauth2.googleapis.com/revoke',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'token='+encodeURIComponent(tok.access)}).catch(()=>{})}catch(e){}
     tok=null;sv(TOK,null);render()}};
@@ -537,5 +573,5 @@ if(on()&&cfg.ok&&Date.now()-cfg.ok>2*864e5&&hasWork()&&ld('notas-drive-warn',0)!
   sv('notas-drive-warn',day());setTimeout(()=>A.toast(cfg.needAuth?'O acesso ao Drive venceu. Toque em qualquer lugar fora da folha ou veja em Backup.':'Faz alguns dias que não consigo gravar no Drive. Veja em Backup.'),4000)}
 
 // para testes
-window.NotasDrive={run,isOn:on,dirOf,soon,viaPage,html2md,mdText,indexText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName,tokOk,prune,expire:()=>{if(tok)tok.exp=0}};
+window.NotasDrive={api:{API,UP,call,json,upload,linked,tokOk,link,renew:async()=>{await renew();signal()},email:()=>cfg.email||'',viaPage,event:signal,preload:()=>{if(configured()&&!viaPage())loadScript('https://accounts.google.com/gsi/client').catch(()=>{})}},run,isOn:on,dirOf,soon,viaPage,html2md,mdText,indexText,pend:()=>pend,cfg:()=>cfg,st:()=>st,dailyDue,baseName,tokOk,prune,expire:()=>{if(tok)tok.exp=0}};
 })();
